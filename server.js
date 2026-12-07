@@ -1311,6 +1311,7 @@ const io = new Server(server, {
 
 // Список активных пользователей в чате
 const callsService=require('./calls-service')({app,io,User,Event});
+require('./leads-service')({app,io,User,Event,actor:callsService.actor,calendar:callsService.calendar,ownerTeam:callsService.ownerTeam});
 require('./hunts-service')({app,User,actor:callsService.actor,reviewActor:callsService.reviewActor});
 require('./profile-service')({app,User,Event,DailyStat,authenticate:token=>callsService.actor(token)});
 require('./truffle-loans')({app,io,mongoose,User,authenticate:token=>callsService.actor(token)});

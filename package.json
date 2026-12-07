@@ -5,6 +5,7 @@
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
+    "reset:leads-users": "node scripts/reset-leads-hub-users.js",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "keywords": [],
