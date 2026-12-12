@@ -42,12 +42,32 @@
       select.style.display = teams.length ? 'block' : 'none';
     } catch { select.style.display = 'none'; }
   }
+  async function loadTeamRoster() {
+    const box = $('hqContainer'); if (!box) return;
+    try {
+      const response = await fetch('/api/teams', { cache: 'no-store' }), data = await response.json();
+      box.replaceChildren();
+      for (const team of data.teams || []) {
+        const column = document.createElement('section'); column.className = 'team-column';
+        const heading = document.createElement('h4'); heading.textContent = '🏴 ' + team.name; column.append(heading);
+        const list = document.createElement('ul'); list.className = 'team-list';
+        for (const username of team.users || []) {
+          const item = document.createElement('li'); item.dataset.nick = username;
+          const dot = document.createElement('span'); dot.className = 'status-dot'; dot.title = (window.__leadOnlineUsers || []).some(name => name.toLowerCase() === username.toLowerCase()) ? 'В сети' : 'Не в сети';
+          dot.classList.toggle('online', dot.title === 'В сети'); item.append(document.createTextNode(username + ' '), dot); list.append(item);
+        }
+        if (!list.children.length) { const empty = document.createElement('li'); empty.textContent = 'пусто'; list.append(empty); }
+        column.append(list); box.append(column);
+      }
+      if (!box.children.length) box.textContent = 'Команд пока нет.';
+    } catch { box.textContent = 'Не удалось загрузить состав команды.'; }
+  }
   function setUser(username) {
     if ($('userNick')) $('userNick').value = username;
     localStorage.setItem('global_worker_nick', username);
     localStorage.setItem('support_hub_user', username);
     document.querySelectorAll('.tabs .tab-btn').forEach(button => {
-      if (!['shift', 'leadsqueue', 'weekendreport', 'teamcalls', 'radio', 'donor', 'admin'].includes(button.dataset.tab)) button.hidden = true;
+      if (!['shift', 'leadsqueue', 'weekendreport', 'teamcalls', 'radio', 'donor', 'dating', 'hq', 'admin'].includes(button.dataset.tab)) button.hidden = true;
     });
     if (account?.role === 'admin') $('adminTabBtn').style.display = 'inline-block';
   }
@@ -166,10 +186,11 @@
     window.HubWeekendReport?.start(account);
     window.HubAdminDesk?.start({ username: account.username, role: account.role, token: account.token, server: SERVER });
     startShift();
+    loadTeamRoster();
     socket?.disconnect(); socket = io(SERVER, { reconnectionAttempts: Infinity, transports: ['websocket', 'polling'] });
     window.HubAdminDesk?.subscribe(socket);
     socket.on('connect', () => { socket.emit('join_chat', { username: account.username, token: account.token }); window.HubLeads.subscribe(socket); });
-    socket.on('update_chat_users', users => { window.__leadOnlineUsers = users || []; });
+    socket.on('update_chat_users', users => { window.__leadOnlineUsers = users || []; loadTeamRoster(); });
     socket.on('connect_error', () => { const el = $('leadQueueStatus'); if (el) el.textContent = 'Соединение с лентой прервано. Попробуй обновить страницу.'; });
     bindScareTools();
     $('logoutBtn')?.addEventListener('click', async () => { await window.HubLogin.signOut(); location.reload(); });

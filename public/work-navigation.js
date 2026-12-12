@@ -1,7 +1,7 @@
 /* One workspace entry, with existing work screens kept as its subsections. */
 (function () {
   'use strict';
-  const builtins = [['leadsqueue', 'Канбан'], ['shift', 'Смена'], ['teamcalls', 'Созвон'], ['radio', 'Радио'], ['donor', 'Донор'], ['hq', 'Команда'], ['weekendreport', 'Отчёты'], ['admin', 'Настройки']];
+  const builtins = [['leadsqueue', 'Канбан'], ['shift', 'Смена'], ['teamcalls', 'Созвон'], ['radio', 'Радио'], ['donor', 'Донор'], ['weekendreport', 'Отчёты'], ['dating', 'Сайты знакомств'], ['hq', 'Команда'], ['admin', 'Настройки']];
   const entries = new Map();
   const custom = new Map();
   let ready = false, source, navigation, buttons, workGroup;
