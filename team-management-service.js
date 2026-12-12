@@ -90,13 +90,17 @@ module.exports = function install({ app, User, Team, authenticate }) {
       if (!admin || admin.username.toLowerCase() !== OWNER) return fail(res, 403, 'Ролями управляет Fifflaren.');
       const targetName = String(req.params.username || '').trim().toLowerCase();
       const role = req.body?.role;
-      if (!targetName || targetName === OWNER || !['admin', 'user'].includes(role))
+      if (!targetName || targetName === OWNER || !['admin', 'head', 'user'].includes(role))
         return fail(res, 400, 'Выбери сотрудника и допустимую роль.');
       const target = await User.findOne({ username: targetName, isBanned: { $ne: true }, offboardedAt: null });
       if (!target) return fail(res, 404, 'Сотрудник не найден.');
       if (role === 'admin') {
         target.role = 'admin'; target.team = targetName;
         await Team.updateOne({ name: targetName }, { $set: { adminUsername: targetName }, $setOnInsert: { name: targetName } }, { upsert: true });
+      } else if (role === 'head') {
+        if (target.role === 'admin' && await Team.exists({ adminUsername: targetName }))
+          return fail(res, 409, 'Сначала переназначь команды этого администратора.');
+        target.role = 'head';
       } else {
         if (target.role === 'admin') {
           const ownedTeams = await Team.find({ adminUsername: targetName }, { name: 1 }).lean();
@@ -106,8 +110,9 @@ module.exports = function install({ app, User, Team, authenticate }) {
             await Team.deleteMany({ adminUsername: targetName });
             await Team.deleteOne({ name: targetName });
           }
+          target.team = OWNER;
         }
-        target.role = 'user'; target.team = OWNER;
+        target.role = 'user';
       }
       await target.save();
       return res.json({ success: true, user: row(target) });

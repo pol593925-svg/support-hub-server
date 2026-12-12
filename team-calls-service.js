@@ -4,6 +4,7 @@ const { teamOf } = require('./work-team');
 
 module.exports = function install({ io, User, Team, actor }) {
   const nsp = io.of('/team-calls');
+  const ADMIN_ROOM = 'admin-tlov';
   const normalize = value => String(value || '').trim().toLowerCase();
   const roomName = team => 'team:' + team;
   const publicMember = socket => ({
@@ -71,13 +72,14 @@ module.exports = function install({ io, User, Team, actor }) {
       if (typeof payload === 'function') ack = payload;
       try {
         const identity = socket.data.identity;
-        const teams = identity.role === 'admin'
+        const teams = ['admin', 'head'].includes(identity.role)
           ? await availableTeams()
           : (identity.team ? [{ id: identity.team, name: identity.team }] : []);
         const result = teams.map(team => ({
           ...team,
           participants: membersIn(team.id)
         }));
+        if (['admin', 'head'].includes(identity.role)) result.push({ id: ADMIN_ROOM, name: 'ТЛОВ', adminOnly: true, participants: membersIn(ADMIN_ROOM) });
         if (typeof ack === 'function') ack({ success: true, teams: result });
       } catch {
         if (typeof ack === 'function') ack({ success: false, message: 'Не удалось загрузить комнаты.' });
@@ -88,10 +90,13 @@ module.exports = function install({ io, User, Team, actor }) {
       try {
         const wanted = normalize(payload?.team);
         const identity = socket.data.identity;
-        if (!wanted) return typeof ack === 'function' && ack({ success: false, message: 'Выбери команду.' });
-        if (identity.role !== 'admin' && wanted !== identity.team)
+        if (!wanted) return typeof ack === 'function' && ack({ success: false, message: 'Выбери комнату.' });
+        if (wanted === ADMIN_ROOM && !['admin', 'head'].includes(identity.role))
+          return typeof ack === 'function' && ack({ success: false, message: 'Комната «ТЛОВ» доступна только администраторам и head.' });
+        const globalTeamsAccess = ['admin', 'head'].includes(identity.role);
+        if (wanted !== ADMIN_ROOM && !globalTeamsAccess && wanted !== identity.team)
           return typeof ack === 'function' && ack({ success: false, message: 'Можно подключиться только к созвону своей команды.' });
-        if (identity.role === 'admin') {
+        if (wanted !== ADMIN_ROOM && globalTeamsAccess) {
           const teams = await availableTeams();
           if (!teams.some(team => team.id === wanted))
             return typeof ack === 'function' && ack({ success: false, message: 'Эта команда больше недоступна.' });

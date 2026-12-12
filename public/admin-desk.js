@@ -189,7 +189,7 @@
   }
   async function loadTeamManagers() {
     const select = $('adminDeskTeamManager');
-    if (!select || !owner || !session) return;
+    if (!owner || !session) return;
     const captured = session;
     try {
       const response = await fetch(String(captured.server || '').replace(/\/$/, '') + '/api/team-management/users', {
@@ -198,12 +198,18 @@
       const data = await response.json();
       if (captured !== session) return;
       if (!response.ok || !data.success) throw new Error(data.message || 'Не удалось загрузить администраторов.');
-      select.replaceChildren();
+      if (select) select.replaceChildren();
       const activeAdmins = (data.users || []).filter(user => user.role === 'admin');
-      if (!activeAdmins.length) select.append(new Option('Сначала назначь администратора', ''));
+      if (select && !activeAdmins.length) select.append(new Option('Сначала назначь администратора', ''));
       for (const admin of activeAdmins) {
         const owned = (data.teams || []).filter(team => String(team.adminUsername || team.name).toLowerCase() === String(admin.username).toLowerCase());
-        select.append(new Option(admin.username + (owned.length ? ' · команд: ' + owned.length : ''), admin.username));
+        if (select) select.append(new Option(admin.username + (owned.length ? ' · команд: ' + owned.length : ''), admin.username));
+      }
+      const personSelect = $('adminDeskRoleUser');
+      personSelect?.replaceChildren(new Option('Выбери сотрудника', ''));
+      for (const person of (data.users || []).filter(user => user.username.toLowerCase() !== 'fifflaren').sort((a, b) => a.username.localeCompare(b.username))) {
+        const option = new Option(person.username + ' · ' + (person.team || 'без команды') + ' · ' + person.role, person.username);
+        option.dataset.role = person.role; personSelect?.add(option);
       }
       $('adminDeskTeamManagerStatus').textContent = 'Выбери администратора, который будет видеть заявки этой команды.';
     } catch (error) {
@@ -243,6 +249,43 @@
     const submit = node('button', 'Создать команду', 'ad-button ad-primary'); submit.type = 'submit';
     const status = node('p', 'Загружаем администраторов…', 'ad-team-create-status'); status.id = 'adminDeskTeamManagerStatus'; status.setAttribute('role', 'status');
     form.append(nameLabel, name, managerLabel, manager, submit); form.addEventListener('submit', createTeam);
+    panel.append(form, status); return ownerOnly(panel);
+  }
+  async function changeRole(event) {
+    event.preventDefault();
+    const username = $('adminDeskRoleUser')?.value, role = $('adminDeskRoleValue')?.value;
+    const status = $('adminDeskRoleStatus'), submit = $('adminDeskRoleForm')?.querySelector('[type="submit"]');
+    if (!owner || !session || !username || !submit) { if (status) status.textContent = 'Выбери сотрудника и роль.'; return; }
+    if (role === 'user' && $('adminDeskRoleUser').selectedOptions[0]?.textContent.includes('· admin') &&
+        !window.confirm('Снять роль администратора? Его команды и сотрудники будут переведены к Fifflaren.')) return;
+    submit.disabled = true; status.textContent = 'Сохраняем роль…';
+    try {
+      const response = await fetch(String(session.server || '').replace(/\/$/, '') + '/api/team-management/users/' + encodeURIComponent(username) + '/role', {
+        method: 'PATCH', headers: { Authorization: 'Bearer ' + session.token, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ role }), signal: AbortSignal.timeout(12000)
+      });
+      const data = await response.json();
+      if (!response.ok || !data.success) throw new Error(data.message || 'Не удалось изменить роль.');
+      status.textContent = role === 'admin' ? 'Назначен администратором. Команда «' + data.user.team + '» доступна при регистрации.' :
+        role === 'head' ? 'Назначен head: доступны все командные созвоны и «ТЛОВ».' : 'Назначен сотрудником.';
+      loadTeamManagers();
+      if (!structureDrawer?.hidden) openStructure();
+    } catch (error) { status.textContent = error.message || 'Не удалось изменить роль.'; }
+    finally { submit.disabled = false; }
+  }
+  function makeRoleForm() {
+    const panel = node('section', undefined, 'ad-panel ad-team-create');
+    panel.append(panelHead('Назначить роль сотруднику', 'Новый аккаунт сначала регистрируется, затем здесь ему можно выдать доступ.'));
+    const form = node('form', undefined, 'ad-team-create-form'); form.id = 'adminDeskRoleForm';
+    const personLabel = node('label', 'Сотрудник'); personLabel.htmlFor = 'adminDeskRoleUser';
+    const person = node('select'); person.id = 'adminDeskRoleUser'; person.required = true; person.append(new Option('Загружаем сотрудников…', ''));
+    const roleLabel = node('label', 'Роль'); roleLabel.htmlFor = 'adminDeskRoleValue';
+    const role = node('select'); role.id = 'adminDeskRoleValue'; role.required = true;
+    role.append(new Option('Сотрудник · только своя команда', 'user'), new Option('Администратор · своя команда и новые регистрации', 'admin'), new Option('Head · все созвоны и «ТЛОВ»', 'head'));
+    person.onchange = () => { const selectedRole = person.selectedOptions[0]?.dataset.role; if (selectedRole) role.value = selectedRole; };
+    const submit = node('button', 'Сохранить роль', 'ad-button ad-primary'); submit.type = 'submit';
+    const status = node('p', 'Загружаем сотрудников…', 'ad-team-create-status'); status.id = 'adminDeskRoleStatus'; status.setAttribute('role', 'status');
+    form.append(personLabel, person, roleLabel, role, submit); form.addEventListener('submit', changeRole);
     panel.append(form, status); return ownerOnly(panel);
   }
   function makeOverview() {
@@ -345,7 +388,7 @@
     const accessGrid = sectionGroup('access', 'Аккаунты и рабочие браузеры', 'Действия с аккаунтами и запросы сотрудникам.');
     const toolsGrid = sectionGroup('tools', 'Инструменты управления', 'Уведомления, справочник, задачи и игровые начисления.');
     const reportsGrid = sectionGroup('reports', 'Отчёты и события', 'Показатели сотрудников, история и результаты запросов.');
-    employeeGrid.prepend(makeTeamForm());
+    employeeGrid.prepend(makeRoleForm(), makeTeamForm());
     for (const child of originalChildren) {
       if (child.tagName === 'H3') { child.hidden = true; old.append(child); continue; }
       if (child.id === 'adminOpenOfficeDevices') {

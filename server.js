@@ -268,10 +268,11 @@ app.post('/api/register', async (req, res) => {
     // Если регистрируешься ты, автоматически даем права админа
     const role = (username === 'fifflaren') ? 'admin' : 'user';
 
-    // Команда (проверяем, что она существует в списке команд)
-    const teamName = String(req.body.team || 'Fifflaren').trim();
+    // Registration must explicitly choose one of the existing teams.
+    const teamName = String(req.body.team || '').trim();
+    if (!teamName) return res.status(400).json({ success: false, message: 'Выбери команду из списка.' });
     const teamDoc = await Team.findOne({ name: new RegExp('^' + teamName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '$', 'i') });
-    if (!teamDoc) return res.status(503).json({ success: false, message: 'Команда временно недоступна. Повтори позже.' });
+    if (!teamDoc) return res.status(400).json({ success: false, message: 'Этой команды больше нет. Обнови список и выбери существующую.' });
     const team = teamDoc.name;
 
     const newUser = new User({

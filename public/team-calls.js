@@ -12,6 +12,7 @@
   const peers = new Map();
   const node = (tag, text, cls) => { const el = document.createElement(tag); if (text !== undefined) el.textContent = text; if (cls) el.className = cls; return el; };
   const isAdmin = () => config?.role === 'admin' || String(config?.username || '').toLowerCase() === 'fifflaren';
+  const canSelectAnyTeam = () => isAdmin() || config?.role === 'head';
   const currentTeam = () => String(config?.team || '').trim().toLowerCase();
   function status(text) { const el = $('teamCallStatus'); if (el) el.textContent = text || ''; }
   function connection(text, online = false) { const el = $('teamCallConnection'); if (el) { el.textContent = text; el.classList.toggle('is-online', online); } }
@@ -43,8 +44,8 @@
     const field = $('teamCallTeamField');
     const hint = $('teamCallTeamHint');
     if (!select || !field || !hint) return;
-    field.hidden = !isAdmin();
-    hint.hidden = isAdmin();
+    field.hidden = !canSelectAnyTeam();
+    hint.hidden = canSelectAnyTeam();
     const previous = selectedTeam;
     select.replaceChildren();
     for (const room of rooms) {
@@ -52,7 +53,7 @@
       option.value = room.id;
       select.append(option);
     }
-    if (isAdmin()) {
+    if (canSelectAnyTeam()) {
       if (!rooms.length) {
         select.append(node('option', 'Нет доступных команд'));
         select.disabled = true;
@@ -74,7 +75,7 @@
   function paintRoom() {
     const room = selectedRoom();
     const title = $('teamCallRoomName');
-    if (title && isAdmin()) title.textContent = room?.name || 'Выбери команду';
+    if (title && canSelectAnyTeam()) title.textContent = room?.name || 'Выбери команду';
     const dot = $('teamCallRoomDot');
     if (dot) dot.hidden = !((room?.participants || []).length || inRoom);
     renderParticipants();
@@ -252,7 +253,7 @@
       renderRoomPicker();
       connection('Сервер на связи', true);
       if (!rooms.length) status('К аккаунту пока не привязана команда.');
-      else if (!inRoom) status(isAdmin() ? 'Выбери команду и подключись.' : 'Подключись к созвону своей команды.');
+      else if (!inRoom) status(canSelectAnyTeam() ? 'Выбери комнату и подключись.' : 'Подключись к созвону своей команды.');
     } catch (error) { connection('Нет связи с сервером', false); status(error.message); }
   }
   async function joinRoom() {
