@@ -5,7 +5,7 @@ const { teamOf } = require('./work-team');
 const { avatar, authorsFor } = require('./call-authors');
 
 const OWNER = 'fifflaren';
-const REQUEST_STATUSES = new Set(['pending', 'done', 'rejected']);
+const REQUEST_STATUSES = new Set(['pending', 'in_progress', 'done', 'rejected']);
 const validRequestId = value => typeof value === 'string' && /^[a-zA-Z0-9_-]{16,128}$/.test(value);
 const clean = (value, max) => typeof value === 'string' ? value.trim().slice(0, max) : '';
 const requestRow = event => ({
@@ -188,11 +188,11 @@ module.exports = function install({ app, io, User, Team, Event, actor, calendar,
       const user = await actor(String(req.headers.authorization || '').replace(/^Bearer /, ''));
       if (!user || user.role !== 'admin') return fail(res, 403, 'Менять статус заявок могут администраторы.');
       const { status, version } = req.body;
-      if (!['done', 'rejected'].includes(status) || !Number.isInteger(version) || version < 0 || !/^[a-f0-9]{24}$/i.test(req.params.id))
-        return fail(res, 400, 'Выбери решение по заявке.');
+      if (!['in_progress', 'done', 'rejected'].includes(status) || !Number.isInteger(version) || version < 0 || !/^[a-f0-9]{24}$/i.test(req.params.id))
+        return fail(res, 400, 'Выбери этап заявки.');
       const at = new Date();
       const event = await Event.findOneAndUpdate({ _id: req.params.id, type: 'lead_request',
-        'data.reviewStatus': 'pending', 'data.reviewVersion': version,
+        'data.reviewStatus': status === 'in_progress' ? 'pending' : { $in: ['pending', 'in_progress'] }, 'data.reviewVersion': version,
         ...(user.username.toLowerCase() === OWNER ? {} : { 'data.teamAtSubmission': { $in: await managedTeams(user) } }) },
       { $set: { 'data.reviewStatus': status, 'data.reviewedAt': at, 'data.reviewedBy': user.username.toLowerCase() },
         $inc: { 'data.reviewVersion': 1 },
