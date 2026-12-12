@@ -1,0 +1,1077 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <title>Leads Hub · рабочее пространство</title>
+  <link rel="stylesheet" href="style.css">
+  
+  
+  <link rel="stylesheet" href="app-theme.css"><link rel="stylesheet" href="radio.css"><link rel="stylesheet" href="radio-qr.css"><link rel="stylesheet" href="youtube-shared.css"><link rel="stylesheet" href="radio-youtube.css">
+  
+  
+  
+  
+  <link rel="stylesheet" href="terra.css"><link rel="stylesheet" href="login.css"><link rel="stylesheet" href="personal-desk.css"><link rel="stylesheet" href="work-navigation.css">
+  <link rel="stylesheet" href="leads-hub.css">
+  <link rel="stylesheet" href="team-calls.css">
+  <link rel="stylesheet" href="donor.css">
+  <link rel="stylesheet" href="weekend-report.css">
+</head>
+<body class="graphite">
+
+  <!-- ЭКРАН АВТОРИЗАЦИИ И РЕГИСТРАЦИИ -->
+  <div id="authScreen" class="auth-screen" aria-label="Вход в Leads Hub">
+    <div class="login-brand"><span class="login-monogram" aria-hidden="true">L</span><span>Leads Hub</span></div>
+    <div class="login-edition">Твоё рабочее пространство</div>
+    <main class="login-shell">
+      <section class="login-art" aria-label="Уютное рабочее пространство">
+        <div class="login-art-copy"><small>ЗДЕСЬ НАЧИНАЕТСЯ ТВОЙ ДЕНЬ</small><h2>Хороший день<br>начинается здесь</h2><p>Работа, общение и команда.<br>Всё на своём месте.</p></div>
+      </section>
+      <section class="login-panel" aria-labelledby="authTitle">
+        <div class="login-eyebrow">РАБОЧЕЕ ПРОСТРАНСТВО</div>
+        <div id="authAvatar" class="login-avatar" aria-hidden="true">L</div>
+        <h1 id="authTitle">С возвращением</h1>
+        <p id="authSubtitle">Войди в своё пространство команды.</p>
+        <form id="authForm" novalidate>
+          <div id="authFields">
+            <label class="login-field" for="authUsername"><span>Логин</span><input type="text" id="authUsername" placeholder="Твой ник" autocomplete="username" maxlength="100" autocapitalize="none" spellcheck="false" required></label>
+            <label class="login-field" for="authPassword"><span>Пароль</span><div class="login-password"><input type="password" id="authPassword" placeholder="Введи пароль" autocomplete="current-password" required><button type="button" id="authShowPassword" aria-label="Показать пароль" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button></div></label>
+            <label id="authTeamField" class="login-field" for="authTeam" hidden><span>Команда</span><select id="authTeam" style="display:none;"><option value="">— Выбери команду —</option></select></label>
+            <label id="authRememberField" class="login-remember"><input type="checkbox" id="authRemember" checked> Запомнить меня на этом компьютере</label>
+          </div>
+          <button id="authSubmitBtn" class="login-primary" type="submit">Войти <span aria-hidden="true">→</span></button>
+          <p id="authErrorMsg" role="status" aria-live="polite"></p>
+          <div class="login-links"><button type="button" class="login-link" id="authOtherAccount" hidden>Другой аккаунт</button><button type="button" class="login-link" id="authUsePassword" hidden>Войти с паролем</button><button type="button" class="login-link" id="authSwitchMode">Создать аккаунт</button></div>
+        </form>
+        <div class="login-bottom"><span id="authVersion">Leads Hub</span></div>
+      </section>
+    </main>
+  </div>
+
+
+  <!-- БЛОК УВЕДОМЛЕНИЯ ОБ ОБНОВЛЕНИИ -->
+  <div id="updateNotification" class="update-banner">
+    <span>✨ Доступна новая версия программы!</span>
+    <button id="downloadUpdateBtn">Скачать и обновить</button>
+  </div>
+
+  <!-- Шапка / Навигация -->
+  <div class="tabs">
+    <button class="tab-btn" data-tab="hq">🛡️ Штаб</button>
+    <button class="tab-btn active" data-tab="shift">⏱️ Смена</button>
+    <button class="tab-btn" data-tab="leave">📝 Отпроситься</button>
+    <button class="tab-btn" data-tab="notes">📓 Заметки</button>
+    <button class="tab-btn" data-tab="dating">💞 Сайты знакомств</button>
+    <button class="tab-btn" data-tab="tasks">✅ Задачи</button>
+    <button class="tab-btn" data-tab="feed">🖼️ Лента</button>
+    <button class="tab-btn" data-tab="leadsqueue" id="leadQueueTabBtn">▦ Заявки</button>
+    <button class="tab-btn" data-tab="weekendreport" id="weekendReportTabBtn">▤ Отчёт выходные</button>
+    <button class="tab-btn team-call-tab" data-tab="teamcalls" id="teamCallTabBtn">● Созвон <span id="teamCallLiveCount" aria-label="Активные комнаты"></span></button>
+    <button class="tab-btn" data-tab="donor" id="donorTabBtn">♙ Донор</button>
+    <button class="tab-btn" data-tab="chat">💬 Чат</button>
+    <button class="tab-btn" data-tab="pm" id="pmTabBtn">✉️ ЛС <span id="pmUnreadBadge" style="display:none; background:#dc3545; border-radius:8px; padding:0 5px; font-size:9px;">0</span></button>
+    <button class="tab-btn" data-tab="swipe">🎲 Дайсерчвинчик</button>
+    <button class="tab-btn" data-tab="casino" style="background: #2a1b2e; color: #e0aaff; border: 1px dashed #9b59b6;">🎰 Казино</button>
+    <button class="tab-btn" data-tab="tops" style="background: #1b2a1b; color: #ffc107; border: 1px dashed #ffc107;">🏆 Топ</button>
+    <button class="tab-btn" data-tab="battleship" style="background: #0d1b2a; color: #4da6ff; border: 1px dashed #4da6ff;">🚢 Морской бой</button>
+    <button class="tab-btn" data-tab="cs16" style="background: #221c10; color: #e8c34a; border: 1px dashed #8a6b3a;">🔫 КС 1.6</button>
+    <button class="tab-btn" data-tab="voxel">🌳 Блочный мир · 18+</button>
+    <button id="soundToggleBtn" title="Звук вкл/выкл">🔊</button>
+    <button id="themeToggleBtn" title="Сменить тему">☀️</button>
+    <button id="logoutBtn" title="Выйти из аккаунта">🚪</button>
+    <!-- Вкладка админки (видна только админу) -->
+    <button class="tab-btn" data-tab="radio" id="radioTabButton" style="display:none">Радио</button>
+    <button class="tab-btn" data-tab="admin" id="adminTabBtn" style="display: none; background: #3d1e1e; color: #ff6b6b; border: 1px solid #ff6b6b;">👑 Админка</button>
+  </div>
+
+  <!-- Индикатор контроля экрана (3.14.0): виден всегда, краснеет во время живого просмотра -->
+  <div id="screenWatchNotice" style="background:#2a2a1b; color:#e8c547; font-size:11px; text-align:center; padding:3px; border-bottom:1px solid #444;">⚠️ Экран контролируется — админ может включить просмотр в любой момент</div>
+
+  <!-- Оверлей живого просмотра экрана сотрудника (админ) -->
+  <div id="watchOverlay" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.94); z-index:99999; flex-direction:column; align-items:center; justify-content:center; padding:16px;">
+    <div style="color:#fff; margin-bottom:10px; font-size:14px;">👁 Просмотр экрана: <b id="watchTargetName" style="color:#4da6ff;"></b> · <span id="watchStatus" style="color:#ffc107;">подключаемся...</span></div>
+    <img id="watchScreenImg" alt="" style="max-width:95vw; max-height:78vh; border:2px solid #444; border-radius:8px; background:#111;">
+    <button class="template-btn" style="margin-top:12px;" onclick="requestAssistance()">Управлять компьютером</button>
+    <button class="template-btn" style="background:#dc3545; margin-top:12px; font-weight:bold;" onclick="stopWatching()">⏹ Закончить просмотр</button>
+  </div>
+
+  <!-- 0. ВКЛАДКА: Штаб -->
+  <div id="tab-hq" class="content" style="display: none;">
+    <section id="officeSection" class="card team-office">
+      <h3>Живой офис команды</h3>
+      <div class="office-columns">
+        <section><h4>Доска решений</h4>
+          <input id="officeFind" type="search" aria-label="Найти решение" maxlength="120" placeholder="Найти сайт или ситуацию">
+          <div id="officeDecisions"></div>
+        </section>
+        <section><h4>Сбор на матч</h4>
+          <form id="officeGatherForm">
+            <label>Карта <select id="officeMap"><option value="dust2">Dust2</option><option value="inferno">Inferno</option></select></label>
+            <label>Начало по местному времени <input id="officeStart" type="datetime-local" required></label>
+            <button id="officeGatherSubmit">Создать сбор</button>
+          </form>
+          <div id="officeMatches"></div>
+        </section>
+      </div>
+      <section id="officeDeviceSection" aria-labelledby="officeDeviceTitle">
+        <h4 id="officeDeviceTitle" tabindex="-1">Техника команды</h4>
+        <form id="officeDeviceForm">
+          <label for="officeDeviceName">Название этого компьютера</label>
+          <input id="officeDeviceName" placeholder="Например, Рабочее место 3" maxlength="64" required>
+          <button id="officeDeviceAdd">Добавить этот компьютер</button>
+        </form>
+        <div id="officeDevices"></div>
+        <p id="officeDeviceEmpty" hidden>В команде пока нет добавленных компьютеров.</p>
+        <small id="officeDeviceStatus" role="status"></small>
+      </section>
+      <small id="officeStatus" role="status"></small>
+    </section>
+    <div class="card card-hq-box">
+        <h3>Штаб команды</h3>
+        <p style="font-size:11px; color:#888; margin-top:2px;">Команды и состав подтягиваются с сервера автоматически. Зелёная точка — онлайн.</p>
+        <div id="hqContainer" class="teams-container">
+            <p style="color:#777; font-size:12px;">Загрузка состава...</p>
+        </div>
+    </div>
+  </div>
+
+  <!-- 2. ВКЛАДКА: Смена -->
+  <div id="tab-shift" class="content active">
+    <div class="card text-center">
+      <h3>Таймер смены</h3>
+      <input type="text" id="userNick" class="nick-display" value="" disabled>
+      <div id="timerDisplay" class="timer">00:00:00</div>
+      <button id="startBtn" class="submit-btn green">▶️ Начать смену</button>
+      <button id="stopBtn" class="submit-btn red" style="display:none;">⏹️ Завершить смену</button>
+    </div>
+    <div class="card" id="counterBox" style="opacity: 0.5; pointer-events: none;">
+      <h3>Взаимные лиды за смену</h3>
+      <div id="countDisplay" class="counter">0</div>
+      <input type="text" id="leadNumberInput" placeholder="Номер взаимного лида" maxlength="200">
+      <input type="text" id="leadSourceInput" placeholder="Сайт, откуда привёл лида" maxlength="200">
+      <textarea id="leadNoteInput" rows="2" placeholder="Имя или комментарий (необязательно)" maxlength="1000"></textarea>
+      <button id="addOneBtn" class="submit-btn blue">➕ Добавить взаимный лид</button>
+      <p id="leadStatus" class="msg" role="status"></p>
+    </div>
+    <section id="myLeadRequests" class="card lead-feed-card">
+      <div class="lead-feed-heading"><h3>Мои заявки</h3><button id="myLeadRequestsRefresh" class="template-btn" type="button">Обновить</button></div>
+      <p id="myLeadRequestsStatus" role="status"></p><div id="myLeadRequestsList"></div>
+      <button id="myLeadRequestsMore" class="template-btn" type="button" hidden>Показать ещё</button>
+    </section>
+    <section id="teamLeadFeed" class="card lead-feed-card">
+      <div class="lead-feed-heading"><h3>Взаимные лиды команды</h3><button id="teamLeadRefresh" class="template-btn" type="button">Обновить</button></div>
+      <div id="teamLeadList" aria-live="polite"></div>
+    </section>
+    <!-- Блок: Овертаймы -->
+    <div class="card">
+      <h3>⏰ Овертаймы</h3>
+      <div style="display:flex; gap:10px;">
+        <div style="flex:1;"><label>С:</label><input type="time" id="overtimeFrom"></div>
+        <div style="flex:1;"><label>До:</label><input type="time" id="overtimeTo"></div>
+      </div>
+      <button id="sendOvertimeBtn" class="submit-btn blue">Добавить овертайм</button>
+      <p id="overtimeStatus" class="msg"></p>
+    </div>
+    <div class="card">
+      <button id="resetShiftBtn" class="submit-btn yellow">🔄 Новая смена (Сброс)</button>
+      <button id="copyBtn" class="submit-btn gray" style="display:none; margin-top:5px;">📋 Скопировать отчёт</button>
+      <div id="reportBox" class="report-box" style="display:none;"></div>
+    </div>
+  </div>
+
+  <!-- 4. ВКЛАДКА: Отпроситься -->
+  <div id="tab-leave" class="content" style="display: none;">
+    <div class="card">
+      <h3>Запрос на отпроситься</h3>
+      <label>Причина:</label>
+      <select id="leaveReason">
+        <option>По семейным обстоятельствам</option>
+        <option>По здоровью (врач/больница)</option>
+        <option>Личные дела</option>
+        <option>Учёба/экзамен</option>
+        <option>Другое</option>
+      </select>
+      <label>Комментарий:</label>
+      <textarea id="leaveComment" rows="2" placeholder="Детали..."></textarea>
+      <label>Дата:</label>
+      <input type="date" id="leaveDate">
+      <div style="display:flex; gap:10px;">
+        <div style="flex:1;"><label>С:</label><input type="time" id="leaveTimeFrom"></div>
+        <div style="flex:1;"><label>До:</label><input type="time" id="leaveTimeTo"></div>
+      </div>
+      <button id="sendLeaveBtn" class="submit-btn red">Отправить запрос в таблицу</button>
+      <p id="leaveStatus" class="msg"></p>
+    </div>
+  </div>
+
+  <!-- 6. ВКЛАДКА: Заметки -->
+  <div id="tab-notes" class="content" style="display: none;">
+    <div class="card">
+      <h3>Мои личные заметки</h3>
+      <p class="note-desc">Сохраняются локально в приложении</p>
+      <textarea id="userNotes" rows="12" placeholder="Кошельки, рабочие ссылки..."></textarea>
+      <button id="saveNotesBtn" class="submit-btn green">Сохранить заметки</button>
+      <p id="notesStatus" class="msg"></p>
+    </div>
+  </div>
+
+  <div id="tab-leadsqueue" class="content" style="display:none;">
+    <section class="card lead-queue-overview"><div class="lead-queue-title"><div class="hub-eyebrow">LEADS HUB · РАБОЧАЯ ДОСКА</div><h3 id="leadQueueHeading">Обзор и канбан запросов</h3><p id="leadQueueDescription">Заявки по этапам команды.</p></div><div class="lead-queue-metrics"><div class="lead-queue-metric metric-all"><span>Все запросы</span><b id="leadQueueTotalCount">0</b></div><div class="lead-queue-metric metric-new"><span>Новые</span><b id="leadQueueNewCount">0</b></div><div class="lead-queue-metric metric-progress"><span>В работе</span><b id="leadQueueProgressCount">0</b></div><div class="lead-queue-metric metric-done"><span>Сделаны</span><b id="leadQueueDoneCount">0</b></div><div class="lead-queue-metric metric-rejected"><span>Отклонены</span><b id="leadQueueRejectedCount">0</b></div></div></section>
+    <section class="card lead-queue-board"><div class="lead-feed-heading"><h3>Канбан</h3><button id="leadQueueRefresh" class="template-btn" type="button">Обновить</button></div><p id="leadQueueStatus" role="status"></p><div id="leadRequestsQueue" class="lead-kanban"></div><button id="leadQueueMore" class="template-btn" type="button" hidden>Показать ещё</button></section>
+  </div>
+  <div id="tab-teamcalls" class="content" style="display:none;">
+    <main class="team-calls-page">
+      <header class="team-calls-heading"><div><div class="hub-eyebrow">LEADS HUB · КОМАНДЫ</div><h1>Созвон</h1><p>Командные комнаты с голосом и демонстрацией экрана.</p></div><span id="teamCallConnection" class="team-call-connection" role="status">Подключаемся…</span></header>
+      <section class="team-call-layout">
+        <aside class="team-call-sidebar card">
+          <div class="team-call-room-title"><div><span class="team-call-eyebrow">КОМНАТА КОМАНДЫ</span><h2 id="teamCallRoomName">Выбери команду</h2></div><span class="team-call-live-dot" id="teamCallRoomDot" hidden></span></div>
+          <label id="teamCallTeamField" class="team-call-select-label" hidden>Команда<select id="teamCallTeamSelect" aria-label="Выбрать команду"></select></label>
+          <p id="teamCallTeamHint" class="team-call-hint">Твоя команда</p>
+          <div class="team-call-actions"><button id="teamCallJoin" class="team-call-primary" type="button">Подключиться</button><button id="teamCallLeave" type="button" hidden>Выйти</button></div>
+          <div class="team-call-controls" id="teamCallControls" hidden><button id="teamCallMic" type="button" aria-pressed="false">Включить микрофон</button><button id="teamCallShare" type="button" aria-pressed="false">Поделиться экраном</button></div>
+          <p id="teamCallStatus" class="team-call-status" role="status" aria-live="polite">Выбери комнату и подключись.</p>
+          <section class="team-call-members"><div class="team-call-members-title"><h3>Участники</h3><span id="teamCallMemberCount">0</span></div><div id="teamCallParticipants" class="team-call-participants"><p class="team-call-empty">В комнате пока никого нет.</p></div></section>
+        </aside>
+        <section class="team-call-stage card"><div class="team-call-stage-head"><div><span class="team-call-eyebrow">ТРАНСЛЯЦИИ</span><h2>Экраны команды</h2></div><span id="teamCallStageHint">После подключения здесь появятся участники</span></div><div id="teamCallStreams" class="team-call-streams"><div class="team-call-welcome"><span aria-hidden="true">▣</span><strong>Рабочее пространство команды</strong><small>Экран появится только после того, как участник сам нажмёт «Поделиться экраном».</small></div></div></section>
+      </section>
+      <p class="team-call-privacy">Микрофон и экран включаются только по нажатию. Перед демонстрацией система попросит выбрать окно, вкладку или весь экран. Запись созвона не ведётся.</p>
+    </main>
+  </div>
+  <div id="tab-donor" class="content" style="display:none;">
+    <main class="donor-page">
+      <header class="donor-heading"><div><div class="hub-eyebrow">LEADS HUB · ЛИЧНЫЙ ПРОФИЛЬ</div><h1>Донор</h1><p>Сохрани ссылку на Instagram и свою легенду.</p></div><span id="donorSavedAt" role="status"></span></header>
+      <div class="donor-layout">
+        <section class="card donor-editor"><h2>Мой профиль</h2><form id="donorForm"><label for="donorInstagram">Ссылка на Instagram</label><input id="donorInstagram" type="url" inputmode="url" autocomplete="url" maxlength="500" placeholder="https://instagram.com/username"><label for="donorLegend">Легенда</label><textarea id="donorLegend" rows="8" maxlength="2000" placeholder="Напиши легенду…"></textarea><div class="donor-form-bottom"><small id="donorCharCount">0 / 2000</small><button class="donor-save" type="submit">Сохранить</button></div><p id="donorStatus" role="status" aria-live="polite"></p></form></section>
+        <section class="card donor-admin-panel" id="donorAdminPanel" hidden><div class="donor-admin-heading"><div><h2>Доноры команды</h2><p>Профили сотрудников, сохранённые ими.</p></div><input id="donorSearch" type="search" placeholder="Найти сотрудника…" aria-label="Найти донора"></div><p id="donorAdminStatus" role="status"></p><div id="donorAdminList" class="donor-admin-list"></div></section>
+      </div>
+    </main>
+  </div>
+  <div id="tab-dating" class="content" style="display:none;">
+    <section class="card dating-sites-hero"><div class="hub-eyebrow">СПРАВОЧНИК</div><h3>Сайты знакомств</h3><p>Список площадок команды</p><input id="datingSiteSearch" type="search" placeholder="Найти сайт..." aria-label="Поиск сайта знакомств"><span id="datingSiteCount" role="status"></span></section>
+    <div id="datingSiteList" class="dating-site-grid"></div>
+  </div>
+
+  <!-- ВКЛАДКА: Живой чат -->
+  <div id="tab-chat" class="content" style="display: none;">
+    <div class="card chat-tab-card">
+      <h3>💬 Общий чат сотрудников</h3>
+      <div class="chat-main-row">
+        <div id="chatMessages"></div>
+        <div class="chat-online-panel">
+          <h4>👥 В чате онлайн</h4>
+          <ul id="chatOnlineList"></ul>
+        </div>
+      </div>
+      <table class="chat-input-row">
+        <tr>
+          <td class="chat-input-cell"><input type="text" id="chatInput" placeholder="Введите сообщение..."></td>
+          <td class="chat-send-cell"><button id="sendChatMessageBtn" class="submit-btn green">Отправить</button></td>
+        </tr>
+      </table>
+    </div>
+  </div>
+
+  <!-- 8.4. ВКЛАДКА: Задачи (чек-лист дня) -->
+  <div id="tab-tasks" class="content" style="display: none;">
+    <div class="card">
+      <h3>✅ Задачи на сегодня</h3>
+      <p style="font-size:11px; color:#888; margin-top:2px;">Отмечай галочками выполненное. Прогресс виден всем.</p>
+      <div class="task-progress-outer"><div class="task-progress-inner" id="tasksProgress"></div></div>
+      <div id="tasksList"><p style="color:#777; font-size:12px;">Загрузка...</p></div>
+    </div>
+  </div>
+
+  <!-- 8.5. ВКЛАДКА: Лента картинок -->
+  <div id="tab-feed" class="content" style="display: none;">
+    <div class="card">
+      <h3>🖼️ Лента находок</h3>
+      <p style="font-size:11px; color:#888; margin-top:2px;">Делись скринами трюфелей, скамов и разборов. Лайкай чужие.</p>
+      <div class="row-group">
+        <input type="file" id="feedImageFile" accept="image/*" style="flex:2; font-size:11px;">
+        <button id="feedSendBtn" class="template-btn" style="background:#0d6efd; font-weight:bold;">➕ В ленту</button>
+      </div>
+      <input type="text" id="feedCaption" placeholder="Подпись (необязательно)..." style="width:100%; margin-top:6px;">
+      <img id="feedPreview" alt="" style="display:none; max-height:120px; margin-top:6px; border-radius:6px; border:1px solid #333;">
+      <div class="row-group" style="margin-top:10px;">
+        <input type="text" id="feedSearch" placeholder="🔍 Поиск по подписям..." style="flex:2;">
+        <button id="feedSearchBtn" class="template-btn" style="background:#4a5568;">Найти</button>
+      </div>
+    </div>
+    <div id="feedList"></div>
+  </div>
+
+  <!-- 9. ВКЛАДКА: Админ-панель -->
+  <div id="tab-radio" class="content" style="display:none">
+    <main class="radio-admin-page" id="radioAdminPage">
+      <header class="radio-admin-heading"><div><small>СТУДИЯ FIFFLAREN · ПРЯМОЙ ЭФИР</small><h1>Радио команды</h1><p>Один эфир для команды. Громкость каждый настраивает у себя.</p></div><span id="radioAirBadge" class="radio-air-badge" role="status">ЭФИР ОЖИДАЕТ ТРЕК</span></header>
+      <section class="radio-now-card">
+        <div class="radio-now-art" aria-hidden="true"><span>♫</span></div>
+        <div class="radio-now-main"><small>СЕЙЧАС В ЭФИРЕ</small><h2 id="radioNowTitle">Эфир ожидает трек</h2><p id="radioNowMeta">Добавь песни — они появятся в общей очереди.</p>
+          <div class="radio-now-controls"><button id="radioPrev" type="button" aria-label="Предыдущий трек">⏮</button><button id="radioBroadcast" type="button">Начать эфир</button><button id="radioNext" type="button" aria-label="Следующий трек">⏭</button></div>
+          <label class="radio-timeline"><span id="radioTime">—</span><input id="radioSeek" type="range" min="0" step="1" value="0" aria-label="Позиция эфира"><span>LIVE</span></label>
+        </div>
+      </section>
+      <div class="radio-admin-grid">
+        <section class="radio-admin-panel radio-queue-panel"><header><div><small>УПРАВЛЕНИЕ ЭФИРОМ</small><h2>Очередь</h2></div><label class="radio-add-button">＋ Добавить песни<input id="radioFiles" type="file" multiple accept="audio/*,.mp3,.ogg,.opus,.wav,.flac,.m4a,.mp4,.aac,.weba,.webm,.aiff,.aif"></label></header>
+          <p class="radio-upload-note">Файлы сохраняются в библиотеку Fifflaren и добавляются в конец очереди.</p><p id="radioUploadStatus" role="status"></p><ol id="radioQueue"></ol>
+        </section>
+        <section class="radio-admin-panel radio-library-panel"><header><div><small>СОХРАНЁННЫЕ ТРЕКИ</small><h2>Медиатека</h2></div><span>Файлы остаются в библиотеке после эфира</span></header><ul id="radioLibrary"></ul><button id="radioMore" type="button" hidden>Показать ещё</button></section>
+      </div>
+      <p id="radioNotice" class="radio-admin-notice" role="status" aria-live="polite"></p>
+    </main>
+    <main class="radio-employee-page" id="radioEmployeePage" hidden>
+      <header class="radio-employee-heading"><div><small>ОБЩИЙ ЭФИР КОМАНДЫ</small><h1>Радио команды</h1><p>Слушай эфир и добавляй песни в общую очередь.</p></div><span id="radioEmployeeListeners" class="radio-listeners-pill">♫ · — слушают</span></header>
+      <section class="radio-employee-now">
+        <div class="radio-employee-art" aria-hidden="true"><span>♫</span></div>
+        <div class="radio-employee-track"><small>СЕЙЧАС ИГРАЕТ</small><h2 id="radioEmployeeTitle">Подключаемся к эфиру…</h2><p id="radioEmployeeMeta">Проверяем состояние радио</p>
+          <button id="radioEmployeeToggle" class="radio-employee-listen" type="button">Слушать эфир</button>
+          <div class="radio-employee-progress" aria-hidden="true"><span id="radioEmployeeProgressFill"></span></div>
+        </div>
+      </section>
+      <section class="radio-employee-upcoming"><header><div><small>ОБЩАЯ ОЧЕРЕДЬ</small><h2>Дальше в эфире</h2></div></header><ol id="radioEmployeeUpcoming"><li class="radio-employee-empty">Треки появятся здесь.</li></ol></section>
+      <div class="radio-employee-actions"><button id="radioEmployeeAddSong" type="button">＋ Добавить песню</button><button id="radioEmployeePhoneUpload" type="button">▯ С телефона</button></div>
+      <p id="radioEmployeeNotice" role="status" aria-live="polite"></p>
+    </main>
+  </div>
+  <div id="tab-weekendreport" class="content" style="display:none">
+    <main class="weekend-report-page">
+      <header class="weekend-report-heading"><div><small>ОБЩЕЕ ПРОСТРАНСТВО КОМАНДЫ</small><h1>Отчёт выходных</h1><p>Профили Dolphin, чаты и короткая информация по каждому чату.</p></div><div class="weekend-report-heading-actions"><label id="weekendReportTeamField" hidden>Команда<select id="weekendReportTeam"></select></label><button id="weekendReportRefresh" type="button">Обновить</button></div></header>
+      <section class="weekend-report-editor"><div><h2 id="weekendReportFormTitle">Добавить строку</h2><p>Запись увидят участники выбранной команды.</p></div><form id="weekendReportForm"><label>Профиль Dolphin<input id="weekendReportProfile" maxlength="160" placeholder="Имя или ссылка профиля" required></label><label>Имя чата<input id="weekendReportChat" maxlength="160" placeholder="Название чата" required></label><label>Краткая информация<textarea id="weekendReportSummary" maxlength="1200" rows="3" placeholder="Коротко о чате" required></textarea></label><div class="weekend-report-form-actions"><button id="weekendReportCancel" type="button" hidden>Отмена</button><button id="weekendReportSave" type="submit">Добавить</button></div><p id="weekendReportFormStatus" role="status" aria-live="polite"></p></form></section>
+      <section class="weekend-report-table-card"><header><div><h2>Записи команды</h2><p id="weekendReportTeamName">Загружаем…</p></div><span id="weekendReportCount"></span></header><div class="weekend-report-table-wrap"><table><thead><tr><th>Профиль Dolphin</th><th>Имя чата</th><th>Краткая информация</th></tr></thead><tbody id="weekendReportRows"><tr><td colspan="3">Загружаем записи…</td></tr></tbody></table></div><p id="weekendReportListStatus" role="status" aria-live="polite"></p></section>
+    </main>
+  </div>
+  <div id="tab-admin" class="content" style="display: none;">
+    <div class="card admin-card">
+      <h3>👑 Панель управления администратора</h3>
+      <button type="button" id="adminOpenOfficeDevices" class="template-btn">Открыть технику своей команды</button>
+
+      <section class="admin-section" id="ownerAccess" hidden><h4>Доступ сотрудников</h4><p>Отключённый сотрудник получит предложение удалить Leads Hub со своего ПК.</p>
+        <select id="offboardUser" aria-label="Сотрудник"><option value="">Выбрать сотрудника</option></select> <button id="offboardBtn" class="template-btn">Отключить аккаунт</button><hr><h4>Очистка cookies рабочего сайта</h4><p>Выбери браузер и укажи сайт. Сотруднику придёт запрос с кнопками «Да» и «Нет».</p>
+        <select id="cookieBrowser" aria-label="Браузер"><option value="chrome">Chrome</option><option value="brave">Brave</option><option value="edge">Edge</option><option value="firefox">Firefox</option></select>
+        <input type="text" id="cookieSite" placeholder="example.com" aria-label="Домен рабочего сайта">
+        <button id="cookieOffer" class="template-btn">Запросить очистку</button><button id="cookieHere" class="template-btn">На моём ПК</button><p id="accessStatus" role="status"></p></section>
+      <!-- Секция уведомлений поверх окон -->
+      <div class="admin-section">
+        <h4>🚀 Уведомление поверх окон</h4>
+        <textarea id="adminNotifyText" rows="2" placeholder="Текст, который вылезет у сотрудника поверх всех окон..."></textarea>
+        <div class="row-group">
+          <select id="adminNotifyTarget"><option value="all">🌍 Всем сотрудникам</option></select>
+          <select id="adminNotifySound" title="Звук уведомления" style="max-width:150px;">
+            <option value="default">🔔 Стандартный</option>
+            <option value="fart">💨 Пердёж</option>
+            <option value="moan">🔞 Стоны</option>
+          </select>
+          <button id="adminNotifySendBtn" class="template-btn" style="background:#dc3545; font-weight:bold;">⚡ Отправить</button>
+        </div>
+        <p id="adminNotifyStatus" class="msg"></p>
+      </div>
+
+      <!-- Принудительный перезапуск у сотрудников (3.13.1) -->
+      <div class="admin-section">
+        <h4>🔄 Принудительный перезапуск</h4>
+        <p style="font-size:10px; color:#aaa; margin:2px 0;">Перезапустить приложение у всех сотрудников (кроме тебя). После перезапуска у всех установится скачанное обновление.</p>
+        <button id="adminForceRestartBtn" class="template-btn" style="background:#fd7e14; font-weight:bold;">🔄 Перезапустить у всех</button>
+        <p id="adminForceRestartStatus" class="msg"></p>
+      </div>
+
+      <!-- Скример на весь экран (3.13.2) -->
+      <div class="admin-section">
+        <h4>😱 Скример на весь экран</h4>
+        <p style="font-size:10px; color:#aaa; margin:2px 0;">Загрузи фото — у сотрудника оно вылезет на весь экран со стонами. Закрывается кликом или Esc (само закроется за 15 сек).</p>
+        <div class="row-group">
+          <select id="adminScareTarget" style="flex:1;"><option value="all">🌍 Всем</option></select>
+        </div>
+        <div class="row-group" style="margin-top:6px;">
+          <input type="file" id="adminScareFile" accept="image/*" style="flex:2; font-size:11px;">
+          <button id="adminScareBtn" class="template-btn" style="background:#6f42c1; font-weight:bold;">😱 Запустить</button>
+        </div>
+        <img id="adminScarePreview" alt="" style="display:none; max-height:100px; margin-top:6px; border-radius:6px; border:1px solid #333;">
+        <p id="adminScareStatus" class="msg"></p>
+      </div>
+
+      <!-- Отправка фото в отдельное окно сотруднику -->
+      <div class="admin-section">
+        <h4>📷 Фото в отдельное окно</h4>
+        <div class="row-group">
+          <input type="file" id="adminImageFile" accept="image/*" style="flex:2; font-size:11px;">
+          <button id="adminImageSendBtn" class="template-btn" style="background:#9b59b6; font-weight:bold;">📷 Отправить</button>
+        </div>
+        <input type="text" id="adminImageText" placeholder="Подпись к фото (необязательно)..." style="width:100%; margin-top:6px;">
+        <img id="adminImagePreview" alt="" style="display:none; max-height:120px; margin-top:6px; border-radius:6px; border:1px solid #333;">
+      </div>
+
+      <!-- Открытие ссылки на ПК сотрудника -->
+      <div class="admin-section">
+        <h4>🔗 Открыть ссылку на ПК сотрудника</h4>
+        <input type="text" id="adminLinkUrl" placeholder="https://..." style="width:100%; margin-bottom:6px;">
+        <div class="row-group">
+          <select id="adminLinkTarget" style="flex:2;"><option value="all">🌍 Всем сотрудникам</option></select>
+          <select id="adminLinkBrowser" style="flex:2;">
+            <option value="default">Браузер по умолчанию</option>
+            <option value="brave">Brave</option>
+            <option value="chrome">Chrome</option>
+          </select>
+          <button id="adminLinkSendBtn" class="template-btn" style="background:#0d6efd; font-weight:bold;">🔗 Открыть</button>
+        </div>
+        <p id="adminLinkStatus" class="msg"></p>
+      </div>
+
+      <!-- Быстрый триггер -->
+      <div class="admin-section">
+        <h4>🚨 Экстренные команды</h4>
+        <button id="adminQuickRabotayBtn" class="submit-btn red">⚡ Отправить всем: «РАБОТАЙ СУКА»</button>
+      </div>
+
+      <!-- Покупки из магазина -->
+      <div class="admin-section">
+        <h4>🛒 Покупки из магазина (выполняешь вручную и жми «✔»)</h4>
+        <button id="adminPurchasesLoadBtn" class="template-btn" style="background:#0d6efd;">Обновить</button>
+        <div id="adminPurchasesBox" class="admin-events-box" style="max-height:200px; margin-top:6px;"><p style="color:#777;">Нажми «Обновить»</p></div>
+      </div>
+
+      <!-- Начисление бабок в казино -->
+      <div class="admin-section">
+        <h4>💵 Казино-банк (начислить/списать бабки)</h4>
+        <div class="row-group">
+          <input type="text" id="adminGrantNick" placeholder="Ник..." style="flex:2;">
+          <input type="number" id="adminGrantAmount" placeholder="+100 или -50" style="flex:2;">
+          <button id="adminGrantBtn" class="template-btn" style="background:#198754; font-weight:bold;">💵 Применить</button>
+        </div>
+        <p id="adminGrantStatus" class="msg"></p>
+      </div>
+
+      <!-- Додепы: запросы на заём -->
+      <div class="admin-section">
+        <h4>🏦 Додепы (запросы на заём в казино)</h4>
+        <button id="adminDoddepLoadBtn" class="template-btn" style="background:#0d6efd;">Обновить</button>
+        <div id="adminDoddepBox" class="admin-events-box" style="max-height:220px; margin-top:6px;"><p style="color:#777;">Нажми «Обновить»</p></div>
+      </div>
+
+      <!-- Топы -->
+      <div class="admin-section">
+        <h4>🏆 Топы (видна всем во вкладке «Топ»)</h4>
+        <p style="font-size:10px; color:#aaa; margin:2px 0;">Ники через запятую. Пустое поле + 💾 — убрать топ.</p>
+        <div class="row-group">
+          <input type="text" id="adminTopsSearchers" placeholder="Топ рез серчи: ник, ник..." style="flex:3;">
+          <button class="template-btn" style="background:#198754;" onclick="saveTops('searchers')">💾</button>
+        </div>
+        <div class="row-group" style="margin-top:6px;">
+          <input type="text" id="adminTopsCheckers" placeholder="Топ защеканы: ник, ник..." style="flex:3;">
+          <button class="template-btn" style="background:#198754;" onclick="saveTops('checkers')">💾</button>
+        </div>
+        <p id="adminTopsStatus" class="msg"></p>
+      </div>
+
+      <!-- Скрины с экранов -->
+      <div class="admin-section">
+        <h4>📸 Скрины с экранов сотрудников</h4>
+        <p style="font-size:10px; color:#aaa; margin:2px 0;">Запрос — кнопка «📸 скрин» у юзера в «Счётчиках». Здесь прилетают готовые.</p>
+        <button id="adminShotsLoadBtn" class="template-btn" style="background:#0d6efd;">Обновить ленту скринов</button>
+        <div id="adminShotsBox" style="margin-top:6px; max-height:420px; overflow-y:auto;"></div>
+      </div>
+
+      <!-- События по датам -->
+      <div class="admin-section">
+        <h4>📅 События по датам (логи, отпросы, колы, овертаймы)</h4>
+        <div class="row-group">
+          <input type="date" id="adminEventsDate">
+          <button id="adminEventsLoadBtn" class="template-btn" style="background:#0d6efd;">Показать</button>
+        </div>
+        <div id="adminEventsBox" class="admin-events-box"><p style="color:#777;">Выбери дату и нажми «Показать»</p></div>
+      </div>
+
+      <!-- Счётчики сотрудников -->
+      <div class="admin-section">
+        <h4>📊 Счётчики сотрудников (трюфеля / апрувы)</h4>
+        <div class="row-group">
+          <input type="date" id="adminStatsDate">
+          <button id="adminStatsLoadBtn" class="template-btn" style="background:#0d6efd;">Загрузить</button>
+        </div>
+        <p style="font-size:10px; color:#aaa; margin-top:4px;">Цифры за день вбиваются вручную и сохраняются сразу. «Неделя» — пн–вс от выбранной даты, «месяц» — календарный. Овертаймы считаются автоматически.</p>
+        <div id="adminStatsBox" class="admin-stats-box"></div>
+      </div>
+
+      <!-- Дно дня -->
+      <div class="admin-section">
+        <h4>📉 Дно дня (кто на нуле)</h4>
+        <div class="row-group">
+          <input type="date" id="adminDnoDate">
+          <button id="adminDnoLoadBtn" class="template-btn" style="background:#0d6efd;">Показать</button>
+        </div>
+        <p style="font-size:10px; color:#aaa; margin-top:4px;">Красным: меньше всех трюфелей / апрувов за дату и самый долгий AFK (по активности в приложении).</p>
+        <div id="adminDnoBox" class="admin-stats-box" style="margin-top:6px;"></div>
+      </div>
+
+      <!-- Управление командами -->
+      <div class="admin-section">
+        <h4>🏴 Команды (выбор при регистрации)</h4>
+        <div class="row-group">
+          <input type="text" id="adminTeamName" placeholder="Название команды...">
+          <button id="adminTeamAddBtn" class="template-btn" style="background:#198754; font-weight:bold;">➕ Добавить</button>
+        </div>
+        <div id="adminTeamsList" class="admin-tags-box"><p style="color:#777;">Загрузка...</p></div>
+      </div>
+
+      <!-- Чек-лист дня -->
+      <div class="admin-section">
+        <h4>✅ Чек-лист дня (задачи для всех)</h4>
+        <div class="row-group">
+          <input type="text" id="adminTaskText" placeholder="Текст задачи..." style="flex:2;">
+          <button id="adminTaskAddBtn" class="template-btn" style="background:#198754; font-weight:bold;">➕ Добавить</button>
+        </div>
+        <div id="adminTasksList" class="admin-events-box" style="max-height:200px;"><p style="color:#777;">Загрузка...</p></div>
+      </div>
+
+      <!-- Модерация чата -->
+      <div class="admin-section">
+        <h4>👥 Управление пользователями чата</h4>
+        <div id="adminUsersList"><p style="color:#777;">Загрузка списка пользователей...</p></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 8.7. ВКЛАДКА: Личные сообщения -->
+  <div id="tab-pm" class="content" style="display: none;">
+    <div class="card" style="display:flex; gap:10px; min-height:380px;">
+      <div id="pmDialogs" style="flex:1; min-width:130px; border-right:1px solid #333; padding-right:8px; overflow-y:auto;">
+        <p style="color:#777; font-size:11px;">Диалоги появятся после первого сообщения.<br><br>Писать можно из карточки профиля (клик по нику в Штабе → «✉️ Написать»).</p>
+      </div>
+      <div style="flex:3; display:flex; flex-direction:column;">
+        <div id="pmChatHead" style="font-size:12px; color:#4da6ff; min-height:16px;"></div>
+        <div id="pmMessages" style="flex:1; overflow-y:auto; padding:6px 0; max-height:420px;"></div>
+        <div class="row-group">
+          <input type="text" id="pmInput" placeholder="Личное сообщение..." style="flex:3;">
+          <button id="pmVoiceBtn" class="template-btn" style="background:#6f42c1;" title="Голосовое сообщение">🎤</button>
+          <button id="pmSendBtn" class="template-btn" style="background:#0d6efd;">➤</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 8.8. ВКЛАДКА: Дайсерчвинчик (свайпалка) -->
+  <div id="tab-swipe" class="content" style="display: none;">
+    <div class="card" style="text-align:center;">
+      <h3>🎲 Дайсерчвинчик</h3>
+      <p style="font-size:11px; color:#888; margin-top:2px;">Свайпай мышкой влево/вправо или жми кнопки. Кого пропустил — не вернёшь!</p>
+      <div id="swipeArena" style="position:relative; height:300px; margin-top:10px; overflow:hidden;">
+        <div id="swipeCard" style="position:absolute; left:50%; top:10px; width:220px; margin-left:-110px; background:#1a1d20; border:1px solid #444; border-radius:10px; padding:16px; cursor:grab; user-select:none; text-align:center;">
+          <div id="swipeAvatar" style="width:130px; height:130px; border-radius:50%; background:#4a5568; color:#fff; font-size:48px; font-weight:bold; display:flex; align-items:center; justify-content:center; margin:0 auto;"></div>
+          <div id="swipeNick" style="font-size:16px; font-weight:bold; color:#4da6ff; margin-top:10px;">—</div>
+          <div id="swipeTeam" style="font-size:11px; color:#888;"></div>
+          <div id="swipeStamp" style="position:absolute; top:12px; left:0; right:0; font-size:26px; font-weight:bold; opacity:0; pointer-events:none;"></div>
+        </div>
+        <div id="swipeEmpty" style="display:none; color:#777; margin-top:120px;">Всех оценил! 🎉<br><br><span id="swipeResultsLink" style="color:#4da6ff; cursor:pointer;">Показать итоги</span></div>
+      </div>
+      <div class="row-group" style="justify-content:center; margin-top:10px;">
+        <button id="swipeDislikeBtn" class="template-btn" style="background:#dc3545; max-width:120px; font-size:14px;">👎</button>
+        <button id="swipeLikeBtn" class="template-btn" style="background:#198754; max-width:120px; font-size:14px;">👍</button>
+      </div>
+      <div id="swipeResults" style="display:none; margin-top:12px; text-align:left; font-size:12px;"></div>
+    </div>
+  </div>
+
+  <!-- 8.9. ВКЛАДКА: Казино (3.5.0) -->
+  <div id="tab-casino" class="content" style="display: none;">
+    <div class="card" style="text-align:center;">
+      <h3>🎰 Казино</h3>
+      <div style="margin:8px 0; font-size:14px;">
+        💰 Баланс: <b id="casinoBalance" style="color:#e0aaff; font-size:19px;">—</b>
+        <button id="casinoDailyBtn" class="template-btn" style="background:#198754; font-size:11px; margin-left:6px;">🎁 +20$/день</button>
+      </div>
+      <div id="casinoVip" style="display:none; font-size:11px; color:#b07fe8; margin:2px 0 6px;"></div>
+
+      <!-- 3.10.0: ЗАСТАВКА КАЗИНО -->
+      <div id="casinoSplash" onclick="casinoSkipSplash()">
+        <div class="casino-splash-inner">
+          <div class="casino-splash-title">САППОРТ&nbsp;ХАБ</div>
+          <div class="casino-splash-sub">К&nbsp;А&nbsp;З&nbsp;И&nbsp;Н&nbsp;О</div>
+          <div class="casino-splash-bar"><div id="casinoSplashFill"></div></div>
+          <div class="casino-splash-hint" id="casinoSplashHint">Прогружаем барабаны...</div>
+        </div>
+      </div>
+
+      <!-- 3.10.0: ЛОББИ -->
+      <div id="casinoLobby" style="display:none;">
+        <div class="casino-rooms">
+          <button class="casino-room-btn" onclick="openCasinoRoom('slot')">🎰<span>Слоты</span></button>
+          <button class="casino-room-btn" onclick="openCasinoRoom('roulette')">🎡<span>Рулетка</span></button>
+          <button class="casino-room-btn" onclick="openCasinoRoom('blackjack')">🃏<span>Блекджек</span></button>
+          <button class="casino-room-btn" onclick="openCasinoRoom('crash')">📈<span>Краш</span></button>
+          <button class="casino-room-btn" onclick="openCasinoRoom('options')">📊<span>Опцион</span></button>
+          <button class="casino-room-btn" onclick="openCasinoRoom('duel')">⚔️<span>Дуэль</span></button>
+          <button class="casino-room-btn" onclick="openCasinoRoom('wheel')">🎡<span>Колесо</span></button>
+          <button class="casino-room-btn" onclick="openCasinoRoom('lottery')">🎟️<span>Лотерея</span></button>
+          <button class="casino-room-btn" onclick="openCasinoRoom('mines')">💣<span>Сапёр</span></button>
+          <button class="casino-room-btn" onclick="openCasinoRoom('poker')">🂡<span>Покер</span></button>
+          <button class="casino-room-btn" onclick="openCasinoRoom('snake')">🐍<span>Дать в рот обии</span></button>
+          <button class="casino-room-btn" onclick="openCasinoRoom('race')">🏇<span>Петушиные бега</span></button>
+          <button class="casino-room-btn" onclick="openCasinoRoom('case')">🎁<span>Кейс дня</span></button>
+          <button class="casino-room-btn" onclick="openCasinoRoom('rr')">🔫<span>Русская рулетка</span></button>
+          <button class="casino-room-btn casino-room-bank" onclick="openCasinoRoom('bank')">🏦<span>Банк</span></button>
+        </div>
+
+        <h4 style="margin-top:14px;">🏆 Топ богачей</h4>
+        <div id="casinoTop" style="font-size:12px; text-align:left; max-height:130px; overflow-y:auto; border:1px solid #2a323c; border-radius:8px; padding:6px;"><p style="color:#777;">Загрузка...</p></div>
+
+        <h4 style="margin-top:14px;">📜 Лента ставок</h4>
+        <div id="casinoFeed" class="admin-events-box" style="max-height:220px; text-align:left;"><p style="color:#777;">Пока никто не играл</p></div>
+      </div>
+
+      <!-- КОМНАТА: Слоты -->
+      <div class="casino-room" id="room-slot" style="display:none;">
+        <button class="template-btn" style="background:#333; margin-bottom:8px;" onclick="closeCasinoRoom()">← В лобби</button>
+        <h4>🎰 Слот-машина</h4>
+        <div class="row-group" style="justify-content:center; margin:6px 0;">
+          <button class="template-btn slot-theme-btn" data-theme="classic" style="background:#dc3545; font-size:11px;" onclick="slotSetTheme('classic')">🍒 Классика</button>
+          <button class="template-btn slot-theme-btn" data-theme="bananza" style="background:#333; font-size:11px;" onclick="slotSetTheme('bananza')">🍌 Bananza</button>
+          <button class="template-btn slot-theme-btn" data-theme="zeus" style="background:#333; font-size:11px;" onclick="slotSetTheme('zeus')">⚡ Зевс</button>
+          <button class="template-btn slot-theme-btn" data-theme="dogs" style="background:#333; font-size:11px;" onclick="slotSetTheme('dogs')">🐶 Собаки</button>
+        </div>
+        <p style="font-size:10px; color:#888;">Пара ×1 (возврат) · Трио ×5 · Четвёрка ×25 · 7777 — джекпот ×100 + призы</p>
+        <div style="margin:6px 0; font-size:12px;">
+          Ставка:
+          <button id="bet5Btn" class="template-btn casino-bet-btn" data-bet="5" style="background:#0d6efd;">5$</button>
+          <button id="bet10Btn" class="template-btn casino-bet-btn" data-bet="10" style="background:#333;">10$</button>
+        </div>
+        <div style="display:flex; gap:10px; justify-content:center; margin:12px 0;">
+          <div id="reel0" class="casino-reel">🍒</div>
+          <div id="reel1" class="casino-reel">🔔</div>
+          <div id="reel2" class="casino-reel">💎</div>
+          <div id="reel3" class="casino-reel">⭐</div>
+        </div>
+        <button id="casinoSpinBtn" class="submit-btn red" style="max-width:220px;">🎰 Крутить!</button>
+        <p id="casinoStatus" class="msg" style="margin-top:8px; min-height:16px;"></p>
+      </div>
+
+      <!-- КОМНАТА: Рулетка -->
+      <div class="casino-room" id="room-roulette" style="display:none;">
+        <button class="template-btn" style="background:#333; margin-bottom:8px;" onclick="closeCasinoRoom()">← В лобби</button>
+        <h4>🎡 Рулетка</h4>
+        <div id="rouletteResult" style="font-size:14px; min-height:20px; color:#ccc;">Делай ставку — кручу колесо</div>
+        <div class="row-group" style="margin-top:6px;">
+          <button class="template-btn" style="background:#dc3545; flex:1;" onclick="rouletteBet('color','red')">🔴 Красное ×2</button>
+          <button class="template-btn" style="background:#222; border:1px solid #555; flex:1;" onclick="rouletteBet('color','black')">⚫ Чёрное ×2</button>
+        </div>
+        <div class="row-group" style="margin-top:6px;">
+          <button class="template-btn" style="background:#0d6efd; flex:1;" onclick="rouletteBet('parity','even')">⚪ Чёт ×2</button>
+          <button class="template-btn" style="background:#6f42c1; flex:1;" onclick="rouletteBet('parity','odd')">🔷 Нечет ×2</button>
+        </div>
+        <div class="row-group" style="margin-top:6px;">
+          <button class="template-btn" style="background:#fd7e14; flex:1; font-size:11px;" onclick="rouletteBet('dozen','1')">1–12 ×3</button>
+          <button class="template-btn" style="background:#fd7e14; flex:1; font-size:11px;" onclick="rouletteBet('dozen','2')">13–24 ×3</button>
+          <button class="template-btn" style="background:#fd7e14; flex:1; font-size:11px;" onclick="rouletteBet('dozen','3')">25–36 ×3</button>
+        </div>
+        <div class="row-group" style="margin-top:6px;">
+          <input type="number" id="rouletteNumber" min="0" max="36" placeholder="Число 0–36" style="flex:1;">
+          <button class="template-btn" style="background:#198754; flex:1;" onclick="rouletteNumberBet()">🎯 Число ×35</button>
+        </div>
+        <p id="rouletteStatus" class="msg" style="margin-top:6px; min-height:14px;"></p>
+      </div>
+
+      <!-- КОМНАТА: Блекджек -->
+      <div class="casino-room" id="room-blackjack" style="display:none;">
+        <button class="template-btn" style="background:#333; margin-bottom:8px;" onclick="closeCasinoRoom()">← В лобби</button>
+        <h4>🃏 Блекджек</h4>
+        <p style="font-size:10px; color:#888;">Набери 21 или ближе дилера. Победа ×2 · Блекджек ×2.5 · Ничья — возврат. Дилер добирает до 17. Удвоить — только на старте.</p>
+        <div id="bjTable" style="background:#0d3b2e; border:2px solid #1e5c46; border-radius:10px; padding:12px; margin:8px 0;">
+          <div style="text-align:left; margin-bottom:8px;">
+            <span style="font-size:11px; color:#9fd6bb;">ДИЛЕР <span id="bjDealerSum" style="color:#ffc107;"></span></span>
+            <div id="bjDealer" style="font-size:28px; letter-spacing:6px; min-height:36px;">—</div>
+          </div>
+          <div style="text-align:left;">
+            <span style="font-size:11px; color:#9fd6bb;">ТЫ <span id="bjPlayerSum" style="color:#ffc107;"></span></span>
+            <div id="bjPlayer" style="font-size:28px; letter-spacing:6px; min-height:36px;">—</div>
+          </div>
+        </div>
+        <div class="row-group" id="bjBetRow">
+          <input type="number" id="bjBet" min="5" max="100" value="10" style="flex:1;">
+          <button id="bjStartBtn" class="template-btn" style="background:#198754; flex:2;">🎴 Раздать</button>
+        </div>
+        <div class="row-group" id="bjActions" style="margin-top:6px; display:none;">
+          <button id="bjHitBtn" class="template-btn" style="background:#0d6efd; flex:1;">👆 Ещё</button>
+          <button id="bjStandBtn" class="template-btn" style="background:#6c757d; flex:1;">✋ Стоп</button>
+          <button id="bjDoubleBtn" class="template-btn" style="background:#9b59b6; flex:1;">⚡ Удвоить</button>
+        </div>
+        <p id="bjStatus" class="msg" style="margin-top:8px; min-height:16px;"></p>
+      </div>
+
+      <!-- КОМНАТА: Краш -->
+      <div class="casino-room" id="room-crash" style="display:none;">
+        <button class="template-btn" style="background:#333; margin-bottom:8px;" onclick="closeCasinoRoom()">← В лобби</button>
+        <h4>📈 Краш</h4>
+        <p style="font-size:10px; color:#888;">Ставь до старта — пока множитель растёт, жми «Забрать». Не успел — сгорело.</p>
+        <div id="crashMult" style="font-size:36px; font-weight:bold; color:#2ecc71; min-height:44px;">×1.00</div>
+        <div id="crashSub" style="font-size:11px; color:#888; min-height:14px;">Жди раунд...</div>
+        <div class="row-group" style="margin-top:6px;">
+          <input type="number" id="crashBetAmount" min="5" max="100" value="10" style="flex:1;">
+          <button id="crashBetBtn" class="template-btn" style="background:#0d6efd; flex:1;">Ставка</button>
+          <button id="crashCashoutBtn" class="template-btn" style="background:#198754; flex:1; display:none;">Забрать</button>
+        </div>
+        <div id="crashHistory" style="font-size:10px; color:#888; margin-top:4px;"></div>
+      </div>
+
+      <!-- КОМНАТА: Опцион -->
+      <div class="casino-room" id="room-options" style="display:none;">
+        <button class="template-btn" style="background:#333; margin-bottom:8px;" onclick="closeCasinoRoom()">← В лобби</button>
+        <h4>📊 Опцион</h4>
+        <p style="font-size:10px; color:#888;">Ставь направление: цена вырастет (🟢 ВВЕРХ) или упадёт (🔴 ВНИЗ) за 30 сек. Угадал — ×1.8.</p>
+        <div style="background:#0d1117; border:1px solid #2a323c; border-radius:8px; padding:8px; margin-top:6px;">
+          <canvas id="optChart" width="600" height="140" style="width:100%; height:140px; display:block;"></canvas>
+          <div id="optStatus" style="font-size:11px; color:#888; margin-top:4px; min-height:14px;">Жди раунд...</div>
+          <div id="optTimer" style="font-size:20px; font-weight:bold; color:#4da6ff; min-height:24px;"></div>
+          <div class="row-group" style="margin-top:6px;">
+            <input type="number" id="optBetAmount" min="5" max="100" value="10" style="flex:1;">
+            <button id="optUpBtn" class="template-btn" style="background:#198754; flex:1;">🟢 ВВЕРХ</button>
+            <button id="optDownBtn" class="template-btn" style="background:#dc3545; flex:1;">🔴 ВНИЗ</button>
+          </div>
+          <div id="optMyBet" style="font-size:11px; color:#ffc107; margin-top:4px; min-height:14px;"></div>
+          <div id="optHistory" style="font-size:10px; color:#888; margin-top:4px;"></div>
+        </div>
+      </div>
+
+      <!-- КОМНАТА: Дуэль -->
+      <div class="casino-room" id="room-duel" style="display:none;">
+        <button class="template-btn" style="background:#333; margin-bottom:8px;" onclick="closeCasinoRoom()">← В лобби</button>
+        <h4>⚔️ Дуэль слотами</h4>
+        <p style="font-size:10px; color:#888;">Одинаковая ставка, крутите оба — чья комбинация круче, тот забирает обе ставки.</p>
+        <div class="row-group">
+          <input type="text" id="duelOpponent" placeholder="Ник соперника..." style="flex:2;">
+          <input type="number" id="duelBet" min="5" max="100" value="10" style="flex:1;">
+          <button id="duelChallengeBtn" class="template-btn" style="background:#dc3545;">Вызвать</button>
+        </div>
+        <div id="duelBox" style="font-size:12px; margin-top:6px; min-height:16px;"></div>
+      </div>
+
+      <!-- КОМНАТА: Колесо фортуны (3.12.0) -->
+      <div class="casino-room" id="room-wheel" style="display:none;">
+        <button class="template-btn" style="background:#333; margin-bottom:8px;" onclick="closeCasinoRoom()">← В лобби</button>
+        <h4>🎡 Колесо фортуны</h4>
+        <p style="font-size:10px; color:#aaa;">Бесплатный прокрут раз в день. Внимание: бОльшая часть секторов — ШТРАФЫ. Крути на свой страх и риск.</p>
+        <canvas id="wheelCanvas" width="300" height="300" style="max-width:100%; margin:8px auto; display:block;"></canvas>
+        <div id="wheelResult" style="font-size:13px; min-height:18px; margin:4px 0; color:#ffc107;"></div>
+        <button id="wheelSpinBtn" class="submit-btn yellow" style="font-size:13px;">🎡 Крутануть!</button>
+      </div>
+
+      <!-- КОМНАТА: Лотерея (3.12.0) -->
+      <div class="casino-room" id="room-lottery" style="display:none;">
+        <button class="template-btn" style="background:#333; margin-bottom:8px;" onclick="closeCasinoRoom()">← В лобби</button>
+        <h4>🎟️ Лотерея</h4>
+        <div style="font-size:13px; margin:6px 0;">
+          💰 Банк: <b id="lotteryPool" style="color:#ffc107;">0$</b> · 🎫 Билетов: <b id="lotteryTickets">0</b> · моих: <b id="lotteryMy">0</b>
+        </div>
+        <div id="lotteryTimer" style="font-size:12px; color:#4da6ff;">Розыгрыш в 21:00</div>
+        <div id="lotteryLast" style="font-size:11px; color:#888; margin:4px 0;"></div>
+        <button id="lotteryBuyBtn" class="submit-btn green" style="font-size:13px;">🎟️ Купить билет (5$)</button>
+        <p id="lotteryStatus" class="msg" style="min-height:14px;"></p>
+      </div>
+
+      <!-- КОМНАТА: Сапёр (3.12.0) -->
+      <div class="casino-room" id="room-mines" style="display:none;">
+        <button class="template-btn" style="background:#333; margin-bottom:8px;" onclick="closeCasinoRoom()">← В лобби</button>
+        <h4>💣 Сапёр</h4>
+        <div class="row-group" style="justify-content:center;">
+          <select id="minesBet"><option value="5">5$</option><option value="10">10$</option></select>
+          <select id="minesCount"><option value="3">3 мины</option><option value="5" selected>5 мин</option><option value="10">10 мин</option></select>
+        </div>
+        <div id="minesField" style="display:grid; grid-template-columns:repeat(5, 1fr); gap:4px; max-width:260px; margin:10px auto;"></div>
+        <div id="minesInfo" style="font-size:12px; min-height:18px; margin:6px 0; color:#ffc107;"></div>
+        <div class="row-group">
+          <button id="minesStartBtn" class="template-btn" style="background:#9b59b6; flex:2;">▶️ Начать</button>
+          <button id="minesCashoutBtn" class="template-btn" style="background:#198754; flex:2; display:none;">💰 Забрать</button>
+        </div>
+      </div>
+
+      <!-- КОМНАТА: Видео-покер (3.12.0) -->
+      <div class="casino-room" id="room-poker" style="display:none;">
+        <button class="template-btn" style="background:#333; margin-bottom:8px;" onclick="closeCasinoRoom()">← В лобби</button>
+        <h4>🂡 Видео-покер</h4>
+        <p style="font-size:10px; color:#aaa;">Пара валетов+ ×1 · Две пары ×2 · Тройка ×3 · Стрит ×4 · Флеш ×6 · Фулл-хаус ×9 · Каре ×25 · Стрит-флеш ×50 · Роял ×250</p>
+        <div class="row-group" style="justify-content:center;">
+          <select id="pokerBet"><option value="5">5$</option><option value="10">10$</option><option value="25">25$</option><option value="50">50$</option><option value="100">100$</option></select>
+          <button id="pokerDealBtn" class="template-btn" style="background:#9b59b6;">Раздать</button>
+        </div>
+        <div id="pokerHand" style="display:flex; justify-content:center; gap:6px; margin:12px 0; flex-wrap:wrap;"></div>
+        <button id="pokerDrawBtn" class="submit-btn green" style="display:none; font-size:13px;">🂡 Поменять остальные</button>
+        <div id="pokerResult" style="font-size:13px; min-height:18px; margin-top:6px; color:#ffc107;"></div>
+      </div>
+
+      <!-- КОМНАТА: Дать в рот обии (3.12.0) -->
+      <div class="casino-room" id="room-snake" style="display:none;">
+        <button class="template-btn" style="background:#333; margin-bottom:8px;" onclick="closeCasinoRoom()">← В лобби</button>
+        <h4>🐍 Дать в рот обии</h4>
+        <p style="font-size:10px; color:#aaa;">Ешь какашки, расти. Стрелки/WASD. Рекорд: <b id="snakeBest" style="color:#ffc107;">0</b></p>
+        <canvas id="snakeCanvas" width="360" height="360" style="max-width:100%; border:2px solid #2a323c; border-radius:8px; background:#0d0f12; margin:8px auto; display:block;"></canvas>
+        <div id="snakeScore" style="font-size:13px; color:#20c997; min-height:18px;">Счёт: 0</div>
+        <button id="snakeStartBtn" class="submit-btn green" style="font-size:13px;">▶️ Начать</button>
+      </div>
+
+      <!-- КОМНАТА: Петушиные бега (3.13.0) -->
+      <div class="casino-room" id="room-race" style="display:none;">
+        <button class="template-btn" style="background:#333; margin-bottom:8px;" onclick="closeCasinoRoom()">← В лобби</button>
+        <h4>🏇 Петушиные бега</h4>
+        <p style="font-size:10px; color:#aaa;">Ставь на петуха до старта. Победитель забирает ставку ×коэффициент. Ставка 5–500$.</p>
+        <div id="raceStatus" style="font-size:13px; color:#ffc107; min-height:20px; margin:4px 0;">Загрузка...</div>
+        <canvas id="raceCanvas" width="420" height="300" style="max-width:100%; border:2px solid #2a323c; border-radius:8px; background:#0d0f12; margin:6px auto; display:block;"></canvas>
+        <div id="raceRoosters" style="display:flex; flex-wrap:wrap; gap:6px; justify-content:center; margin:8px 0;"></div>
+        <div class="row-group" style="justify-content:center;">
+          <input type="number" id="raceBetAmount" min="5" max="500" value="10" style="width:80px;">
+          <button id="raceBetBtn" class="submit-btn green" style="font-size:13px;">🏇 Поставить</button>
+        </div>
+        <p id="raceMsg" class="msg" style="min-height:16px;"></p>
+      </div>
+
+      <!-- КОМНАТА: Кейс дня (3.13.0) -->
+      <div class="casino-room" id="room-case" style="display:none;">
+        <button class="template-btn" style="background:#333; margin-bottom:8px;" onclick="closeCasinoRoom()">← В лобби</button>
+        <h4>🎁 Кейс дня</h4>
+        <p style="font-size:10px; color:#aaa;">Один кейс в день бесплатно. VIP-уровень повышает шансы на жирный дроп.</p>
+        <canvas id="caseCanvas" width="360" height="220" style="max-width:100%; border:2px solid #2a323c; border-radius:8px; background:#0d0f12; margin:8px auto; display:block;"></canvas>
+        <button id="caseOpenBtn" class="submit-btn green" style="font-size:14px;">🔓 Открыть кейс</button>
+        <p id="caseMsg" class="msg" style="min-height:18px;"></p>
+      </div>
+
+      <!-- КОМНАТА: Русская рулетка (3.13.0) -->
+      <div class="casino-room" id="room-rr" style="display:none;">
+        <button class="template-btn" style="background:#333; margin-bottom:8px;" onclick="closeCasinoRoom()">← В лобби</button>
+        <h4>🔫 Русская рулетка</h4>
+        <p style="font-size:10px; color:#aaa;">Дуэль на деньги: по очереди нажимай на курок. Кто нарвётся на пулю — проиграл ставку. 5–100$.</p>
+        <div id="rrStatus" style="font-size:13px; color:#ffc107; min-height:20px; margin:4px 0;"></div>
+        <canvas id="rrCanvas" width="360" height="300" style="max-width:100%; border:2px solid #2a323c; border-radius:8px; background:#0d0f12; margin:6px auto; display:block;"></canvas>
+        <div class="row-group" style="justify-content:center; margin-top:6px;">
+          <select id="rrOpponent" style="flex:1; max-width:150px;"></select>
+          <input type="number" id="rrBet" min="5" max="100" value="20" style="width:70px;">
+          <button id="rrChallengeBtn" class="template-btn" style="background:#dc3545; font-size:12px;">⚔️ Вызвать</button>
+        </div>
+        <div class="row-group" style="justify-content:center; margin-top:6px;">
+          <button id="rrPullBtn" class="submit-btn green" style="font-size:14px; display:none;">💥 Нажать на курок</button>
+        </div>
+        <p id="rrMsg" class="msg" style="min-height:16px;"></p>
+      </div>
+
+      <!-- КОМНАТА: Банк -->
+      <div class="casino-room" id="room-bank" style="display:none;">
+        <button class="template-btn" style="background:#333; margin-bottom:8px;" onclick="closeCasinoRoom()">← В лобби</button>
+        <h4>🏦 Банк</h4>
+
+        <!-- 3.12.0: Переводы -->
+        <div style="border:1px solid #2a323c; border-radius:8px; padding:10px; margin:10px 0; background:#14171a;">
+          <h4 style="margin:0 0 6px;">💸 Перевод игроку</h4>
+          <p style="font-size:10px; color:#aaa; margin:2px 0;">Комиссия казино 5% (мин. 1$). Минимум 5$.</p>
+          <div class="row-group" style="margin-top:4px;">
+            <input type="text" id="transferTo" placeholder="Ник..." style="flex:1;">
+            <input type="number" id="transferAmount" min="5" placeholder="$" style="flex:1;">
+            <button id="transferBtn" class="template-btn" style="background:#0d6efd; flex:1;">📤 Кинуть</button>
+          </div>
+          <p id="transferStatus" class="msg" style="min-height:14px;"></p>
+        </div>
+
+        <!-- 3.9.0: Додеп -->
+        <div style="border:1px solid #2a323c; border-radius:8px; padding:10px; margin:10px 0; background:#14171a;">
+          <h4 style="margin:0 0 6px;">💸 В долг (додеп)</h4>
+          <p style="font-size:10px; color:#aaa; margin:2px 0;">Заём в казино: 50–500$. Условия: ежедневный возврат 20% от суммы из ЗП, 1 апрув в неделю, залог хаты. Невыполнение условий недели — штраф −40$ с ЗП (автоматически).</p>
+          <div id="doddepMyStatus" style="font-size:11px; color:#ffc107; min-height:14px; margin:4px 0;"></div>
+          <div class="row-group" id="doddepForm" style="margin-top:4px;">
+            <input type="number" id="doddepAmount" min="50" max="500" value="100" style="flex:1;">
+            <button id="doddepBtn" class="template-btn" style="background:#9b59b6; flex:2;">✍️ Соглашаюсь с условиями</button>
+          </div>
+          <!-- 3.11.0: возврат долга -->
+          <div class="row-group" id="doddepRepayRow" style="margin-top:6px; display:none;">
+            <button id="doddepRepayFullBtn" class="template-btn" style="background:#198754; flex:2;">💰 Вернуть долг</button>
+            <button id="doddepRepayPartBtn" class="template-btn" style="background:#0d6efd; flex:2;">💳 Частями</button>
+          </div>
+        </div>
+
+        <h4 style="margin-top:12px;">🛒 Обменять на призы</h4>
+        <div id="shopItems" style="font-size:12px; text-align:left; border:1px solid #2a323c; border-radius:8px; padding:6px;"><p style="color:#777;">Загрузка...</p></div>
+        <p id="shopStatus" class="msg" style="margin-top:4px; min-height:14px;"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- 8.9.2. ВКЛАДКА: Морской бой (3.8.0) -->
+  <div id="tab-voxel" class="content" style="display:none;"></div>
+  <div id="tab-cs16" class="content" style="display: none;"></div>
+
+
+  <div id="tab-battleship" class="content" style="display: none;">
+    <div class="card" style="text-align:center;">
+      <h3>🚢 Морской бой</h3>
+
+      <div id="bsSetup">
+        <p style="font-size:11px; color:#888;">Вызови соперника на бой за бабки. Классика: попал — стреляй ещё. Быстрый огонь: каждый стреляет раз в 5 сек, очереди нет.</p>
+        <div class="row-group" style="max-width:420px; margin:8px auto;">
+          <input type="text" id="bsOpponent" placeholder="Ник соперника..." style="flex:2;">
+          <input type="number" id="bsBet" min="5" max="100" value="10" style="flex:1;">
+          <button id="bsChallengeBtn" class="template-btn" style="background:#dc3545;">Вызвать</button>
+        </div>
+        <div class="row-group" style="max-width:420px; margin:0 auto 6px;">
+          <select id="bsMode" style="flex:1;">
+            <option value="classic">🎖️ Классика</option>
+            <option value="rapid">🌊 Быстрый огонь</option>
+          </select>
+          <label style="flex:1; font-size:11px; color:#aaa; display:flex; align-items:center; gap:4px;"><input type="checkbox" id="bsRandomFleet"> 🎰 Случайный флот</label>
+          <label style="flex:1; font-size:11px; color:#aaa; display:flex; align-items:center; gap:4px;"><input type="checkbox" id="bsFreeFight"> 🍀 Бесплатный бой</label>
+        </div>
+        <div id="bsFreeHint" style="font-size:10px; color:#2ecc71; display:none;">🍀 Бесплатный бой дня: казино крывает твою ставку 10$. Доступен раз в сутки.</div>
+      </div>
+
+      <div id="bsGame" style="display:none;">
+        <div id="bsStatusBar" style="font-size:14px; margin-bottom:10px; min-height:20px;"></div>
+
+        <div id="bsPlacement">
+          <p style="font-size:11px; color:#888;">Расставь флот: выбери корабль, жми на клетки. ПКМ или кнопка — повернуть. Потом поставь 💣 3 мины на пустые клетки.</p>
+          <div id="bsMineBar" style="font-size:12px; color:#ffc107; min-height:16px; margin-bottom:4px;"></div>
+          <div class="row-group" style="justify-content:center; margin:8px 0;">
+            <button id="bsRotateBtn" class="template-btn" style="background:#6f42c1; max-width:130px;">↻ Повернуть</button>
+            <button id="bsRandomBtn" class="template-btn" style="background:#fd7e14; max-width:130px;">🎲 Случайно</button>
+            <button id="bsReadyBtn" class="template-btn" style="background:#198754; max-width:130px; opacity:0.5;" disabled>⚔️ Готов!</button>
+          </div>
+          <div id="bsFleetPalette" style="font-size:11px; color:#aaa; margin-bottom:8px;"></div>
+        </div>
+
+        <div id="bsBoards" style="display:flex; gap:20px; justify-content:center; flex-wrap:wrap; align-items:flex-start;">
+          <div>
+            <h4 style="font-size:12px; color:#4da6ff; margin-bottom:4px;">🛡️ Твой флот</h4>
+            <div id="bsMyBoard" class="bs-board"></div>
+          </div>
+          <div>
+            <h4 style="font-size:12px; color:#ff6b6b; margin-bottom:4px;">🎯 Вражеские воды</h4>
+            <div id="bsEnemyBoard" class="bs-board"></div>
+          </div>
+        </div>
+        <div style="margin-top:10px;">
+          <button id="bsRadarBtn" class="template-btn" style="background:#17a2b8; display:none;">👀 Радар</button>
+          <button id="bsSurrenderBtn" class="template-btn" style="background:#6c757d; display:none;">🏳️ Сдаться</button>
+        </div>
+      </div>
+
+      <div id="bsBanner" style="margin-top:12px; min-height:10px;"></div>
+    </div>
+  </div>
+
+  <!-- 8.9.1. ВКЛАДКА: Топ (3.6.0) -->
+  <div id="tab-tops" class="content" style="display: none;">
+    <div class="card" style="text-align:center;">
+      <h3>🏆 Топы месяца</h3>
+      <div style="display:flex; gap:14px; justify-content:center; flex-wrap:wrap; margin-top:10px;">
+        <div style="flex:1; min-width:220px; background:#1a1d20; border:1px solid #2a323c; border-radius:8px; padding:10px;">
+          <h4 style="color:#ffc107;">🔍 Топ рез серчи</h4>
+          <div id="topsSearchers" style="font-size:13px; text-align:left;"><p style="color:#777;">Пока пусто</p></div>
+        </div>
+        <div style="flex:1; min-width:220px; background:#1a1d20; border:1px solid #2a323c; border-radius:8px; padding:10px;">
+          <h4 style="color:#4da6ff;">🛡️ Топ защеканы</h4>
+          <div id="topsCheckers" style="font-size:13px; text-align:left;"><p style="color:#777;">Пока пусто</p></div>
+        </div>
+        <div style="flex:1; min-width:220px; background:#1a1d20; border:1px solid #2a323c; border-radius:8px; padding:10px;">
+          <h4 style="color:#17a2b8;">🚢 Ладдер морского боя</h4>
+          <div id="topsBsLadder" style="font-size:13px; text-align:left;"><p style="color:#777;">Пока пусто</p></div>
+        </div>
+      </div>
+      <p style="font-size:10px; color:#888; margin-top:8px;">Состав топов назначает админ в админ-панели.</p>
+    </div>
+  </div>
+
+  <!-- Мини-профиль (модалка по клику на ник) -->
+  <div id="profileModal" class="profile-modal">
+    <div class="profile-card">
+      <img id="profAvatar" src="" alt="" style="display:none;">
+      <div id="profAvatarPlaceholder" style="width:90px; height:90px; border-radius:50%; background:#4a5568; color:#fff; font-size:36px; font-weight:bold; display:flex; align-items:center; justify-content:center; margin:0 auto;">?</div>
+      <h3 id="profNick">—</h3>
+      <div class="prof-pos" id="profPos"></div>
+      <div class="prof-team" id="profTeam"></div>
+      <div id="profAvailability" class="prof-availability" hidden></div>
+      <div id="profTelegram" class="prof-telegram" hidden></div>
+      <div class="profile-stats">
+        <div><b id="profTruffles">0</b><span>💎 Трюф. мес</span></div>
+        <div><b id="profApproves">0</b><span>✅ Апр. мес</span></div>
+        <div><b id="profShifts">0</b><span>⏱️ Смен мес</span></div>
+        <div><b id="profLikes">0</b><span>👍 В ленте</span></div>
+        <div><b id="profBsElo">1000</b><span>🚢 МБ ELO</span></div>
+        <div><b id="profBsWL">0/0</b><span>⚓ В/П МБ</span></div>
+        <div><b id="profBsAcc">0%</b><span>🎯 Точность МБ</span></div>
+      </div>
+      <input type="file" id="profAvatarFile" accept="image/*" style="display:none;">
+      <button id="profChangeAvatarBtn" class="submit-btn blue" style="display:none;">📷 Сменить аватар</button>
+      <button id="profWriteBtn" class="submit-btn green" style="display:none;">✉️ Написать</button>
+      <button id="profCloseBtn" class="submit-btn gray">Закрыть</button>
+    </div>
+  </div>
+
+  <!-- Модалка смены пароля (админка) -->
+  <div id="pwdModal" class="profile-modal">
+    <div class="profile-card">
+      <h3>🔑 Смена пароля</h3>
+      <p style="color:#aaa; font-size:12px;">Для: <b id="pwdModalUser" style="color:#4da6ff;">—</b></p>
+      <input type="text" id="pwdModalInput" placeholder="Новый пароль (мин. 4 символа)" autocomplete="off"
+        style="width:100%; padding:8px; margin:12px 0 6px; background:#1e2126; border:1px solid #444; border-radius:6px; color:#fff; box-sizing:border-box;">
+      <button id="pwdModalOk" class="submit-btn green">Сменить</button>
+      <button id="pwdModalCancel" class="submit-btn gray">Отмена</button>
+    </div>
+  </div>
+
+  <!-- Модалка возврата долга частями (3.11.0) -->
+  <div id="repayModal" class="profile-modal">
+    <div class="profile-card">
+      <h3>💳 Вернуть долг частями</h3>
+      <p style="color:#aaa; font-size:12px;">Остаток долга: <b id="repayModalRemain" style="color:#ffc107;">—</b><br>На балансе: <b id="repayModalBalance" style="color:#e0aaff;">—</b></p>
+      <input type="number" id="repayModalInput" min="1" placeholder="Сумма возврата ($)"
+        style="width:100%; padding:8px; margin:12px 0 6px; background:#1e2126; border:1px solid #444; border-radius:6px; color:#fff; box-sizing:border-box;">
+      <p id="repayModalMsg" style="color:#ff6b6b; font-size:11px; min-height:14px; margin:2px 0 4px;"></p>
+      <button id="repayModalOk" class="submit-btn green">Вернуть</button>
+      <button id="repayModalCancel" class="submit-btn gray">Отмена</button>
+    </div>
+  </div>
+
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  <dialog id="officePublish" class="hub-work-dialog team-office" aria-labelledby="officeDialogHeading">
+    <h3 id="officeDialogHeading">Опубликовать решение команды</h3>
+    <form id="officeDecisionForm">
+      <label>Название <input id="officeDecisionTitle" maxlength="100" required></label>
+      <label>Когда использовать <textarea id="officeSituation" maxlength="1000" required></textarea></label>
+      <label>Что помогло <textarea id="officeSolution" maxlength="1500" required></textarea></label>
+      <small id="officeDecisionStatus" role="status"></small>
+      <button id="officePublishSubmit">Опубликовать</button><button type="button" id="officePublishClose">Закрыть</button>
+    </form>
+  </dialog>
+  
+  
+
+
+
+<link rel="stylesheet" href="admin-desk.css">
+
+
+<link rel="stylesheet" href="graphite-theme.css">
+<script src="vendor/socket.io.min.js"></script>
+  <script src="media-volume.js"></script>
+  <script src="navigation-icons.js"></script>
+  <script src="radio-qr.js"></script>
+  <script src="youtube-shared.js"></script>
+  <script src="radio-youtube.js"></script>
+  <script src="radio.js"></script>
+  <script src="dating-sites.js"></script>
+  <script src="lead-hub.js"></script>
+  <script src="team-calls.js"></script>
+  <script src="donor.js"></script>
+  <script src="weekend-report.js"></script>
+  <script src="login.js"></script>
+  <script src="app-ui.js"></script>
+  <script src="terra.js"></script>
+  <script src="lead-requests.js"></script>
+  <script src="personal-desk.js"></script>
+  <script src="work-navigation.js"></script>
+  <script src="admin-desk.js"></script>
+  <script src="graphite-theme.js"></script>
+  <script src="web-app.js"></script>
+</body>
+</html>

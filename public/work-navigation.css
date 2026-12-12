@@ -1,0 +1,43 @@
+/* Work tools are subsections of the single Shift entry. Hidden originals retain handlers. */
+body.terra.personal-desk .tabs .tab-btn.desk-work-alias{display:none!important}
+body.terra.personal-desk .terra-dock button:is([data-terra-tab="exchanges"],[data-terra-tab="tasks"]){display:none!important}
+.desk-workspace-nav{display:flex;align-items:center;gap:16px;flex:none;min-width:0;padding:12px max(24px,calc((100vw - 1280px)/2)) 0;background:var(--hub-bg);border:0}
+.desk-workspace-nav[hidden],body.hub-auth-visible .desk-workspace-nav{display:none!important}
+.desk-workspace-tabs{display:flex;align-items:center;gap:5px;min-width:0;width:max-content;max-width:100%;padding:5px;border:1px solid var(--hub-line);border-radius:15px;background:var(--hub-raised);overflow-x:auto;scrollbar-width:thin}
+.desk-workspace-nav .desk-toolbar{flex:none;margin-left:auto;display:flex;align-items:center}
+.desk-workspace-nav .desk-introduction{display:none}
+.desk-work-tab{display:flex;flex:none;align-items:center;justify-content:center;gap:7px;border:1px solid transparent;border-radius:10px;background:transparent;color:var(--hub-muted);font:500 11px 'Segoe UI',sans-serif;min-height:34px;padding:7px 12px;white-space:nowrap;cursor:pointer}
+.desk-work-tab .hub-nav-art{width:16px;height:16px;flex:none}
+.desk-work-tab:hover{background:var(--hub-panel);color:var(--hub-text)}
+.desk-work-tab.active{background:var(--hub-panel);border-color:var(--hub-line);color:var(--hub-text);box-shadow:0 2px 3px #24446608;font-weight:650}
+.desk-work-tab[hidden]{display:none!important}
+body.terra.personal-desk[data-hub-workspace="work"] .terra-dock button[data-terra-tab="shift"]{background:#edf4ff;color:#29496f;font-weight:650}
+body.terra.personal-desk[data-hub-workspace="work"] .tabs [data-tab="shift"]{background:var(--hub-soft)!important;color:var(--hub-accent)!important;border-color:var(--hub-line)!important;box-shadow:inset 3px 0 var(--hub-accent);font-weight:600}
+body.terra.personal-desk .terra-work-tools{display:none}
+body.terra.personal-desk #tab-shift.active{grid-template-areas:"shift calls feed" "shift checklist checklist" "shift overtime overtime" "shift report report"}
+body.terra.personal-desk #tab-shift.desk-hide-calls.desk-hide-feed{grid-template-areas:"shift checklist checklist" "shift overtime overtime" "shift report report"}
+body.terra.personal-desk #tab-shift>.terra-shift-card{min-height:468px}
+body.terra.personal-desk #tab-shift>.desk-overtime{padding-top:14px!important;padding-bottom:14px!important}
+body.terra.personal-desk .terra-shift-note{margin-top:20px;padding-top:16px;border-top:1px solid #60799b}
+body.terra.personal-desk .desk-workspace-nav+.content{padding-top:14px}
+@media(max-width:1240px){.desk-workspace-nav{padding:10px 24px 0;gap:10px}.desk-workspace-tabs{width:100%;flex:1 1 0}.desk-work-tab{flex:1 0 auto;font-size:10px;padding:7px 9px;gap:5px}.desk-work-tab .hub-nav-art{width:14px;height:14px}body.terra.personal-desk #tab-shift.active{grid-template-areas:"shift calls" "shift feed" "checklist checklist" "overtime overtime" "report report"}body.terra.personal-desk #tab-shift.desk-hide-calls.desk-hide-feed{grid-template-areas:"shift checklist" "shift overtime" "report report"}body.terra.personal-desk #tab-shift>.terra-shift-card{min-height:468px}}
+@media(max-width:760px){.desk-workspace-nav{padding:10px 16px 0}.desk-workspace-tabs{border-radius:13px;gap:3px;padding:4px}.desk-work-tab{min-height:32px;padding:7px 10px;font-size:11px}.desk-work-tab .hub-nav-art{display:none}body.terra.personal-desk #tab-shift.active,body.terra.personal-desk #tab-shift.desk-hide-calls.desk-hide-feed{grid-template-areas:"shift" "calls" "feed" "checklist" "overtime" "report"}body.terra.personal-desk #tab-shift>.terra-shift-card{min-height:0}body.terra.personal-desk .terra-dock button{padding:9px 15px;min-width:48px}}
+
+/* Leads Hub shell from the selected sidebar concept. */
+body.terra.personal-desk .tabs,body.terra.personal-desk .terra-dock{display:none!important}
+body.terra.personal-desk .desk-workspace-nav{position:fixed;z-index:80;inset:32px auto 0 0;width:198px;box-sizing:border-box;display:flex;flex-direction:column;align-items:stretch;gap:13px;padding:18px 11px 14px;background:#142130;border-right:1px solid #2b3b4d;color:#f2f5f8}
+body.terra.personal-desk .desk-sidebar-brand{display:grid;gap:4px;padding:7px 10px 18px;border-bottom:1px solid #2c3d4e}
+body.terra.personal-desk .desk-sidebar-brand strong{color:#f5f7fa;font-size:17px;letter-spacing:-.3px}
+body.terra.personal-desk .desk-sidebar-brand small{color:#94a7b9;font-size:8px;font-weight:700;letter-spacing:1.1px}
+body.terra.personal-desk .desk-workspace-tabs{display:flex;flex:1 1 auto;flex-direction:column;align-items:stretch;gap:5px;width:100%;max-width:none;box-sizing:border-box;padding:0;border:0;border-radius:0;background:transparent;overflow-x:hidden;overflow-y:auto}
+body.terra.personal-desk .desk-work-tab{width:100%;min-height:39px;justify-content:flex-start;box-sizing:border-box;padding:9px 11px;border:1px solid transparent;border-radius:9px;color:#b9c7d4;font-size:11px}
+body.terra.personal-desk .desk-work-tab .hub-nav-art{width:17px;height:17px}
+body.terra.personal-desk .desk-work-tab:hover{background:#1d3042;color:#fff}
+body.terra.personal-desk .desk-work-tab.active{background:#294435;border-color:#42664e;color:#f0f8ef;box-shadow:inset 3px 0 #8fc77a;font-weight:700}
+body.terra.personal-desk .desk-workspace-nav .desk-toolbar{flex:none;margin:0;padding-top:10px;border-top:1px solid #2c3d4e}
+body.terra.personal-desk .desk-workspace-nav .desk-configure{width:100%;justify-content:flex-start;background:transparent;color:#b9c7d4;border-color:#35475a}
+body.terra.personal-desk .hub-header,body.terra.personal-desk #screenWatchNotice,body.terra.personal-desk .content{margin-left:198px!important;width:calc(100% - 198px)!important;box-sizing:border-box}
+body.terra.personal-desk #screenWatchNotice{text-align:left;padding:5px 20px!important}
+body.terra.personal-desk .content{padding-left:24px;padding-right:24px}
+.team-call-work-badge{display:inline-grid;place-items:center;min-width:20px;height:18px;margin-left:auto;padding:0 5px;border-radius:99px;background:#3c8b55;color:#fff;font-size:8px;font-weight:800;letter-spacing:.5px}
+@media(max-width:760px){body.terra.personal-desk .desk-workspace-nav{width:68px;padding:14px 7px}body.terra.personal-desk .desk-sidebar-brand{justify-items:center;padding:8px 0 14px}body.terra.personal-desk .desk-sidebar-brand strong{font-size:12px}body.terra.personal-desk .desk-sidebar-brand small{display:none}body.terra.personal-desk .desk-work-tab{justify-content:center;padding:9px 4px}body.terra.personal-desk .desk-work-tab>span:not(.team-call-work-badge){display:none}body.terra.personal-desk .desk-work-tab .hub-nav-art{width:19px;height:19px}body.terra.personal-desk .desk-workspace-nav .desk-toolbar{padding-top:8px}body.terra.personal-desk .desk-workspace-nav .desk-configure{justify-content:center;padding:8px 4px;font-size:0}body.terra.personal-desk .desk-workspace-nav .desk-configure .hub-nav-art{width:18px;height:18px}body.terra.personal-desk .hub-header,body.terra.personal-desk #screenWatchNotice,body.terra.personal-desk .content{margin-left:68px!important;width:calc(100% - 68px)!important}body.terra.personal-desk .content{padding-left:12px;padding-right:12px}}

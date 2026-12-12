@@ -1351,9 +1351,19 @@ io.on('connection', (socket) => {
   console.log('Пользователь подключился:', socket.id);
 
   // Пользователь представился ником при входе в чат
-  socket.on('join_chat', (nick) => {
-    if (!nick) return;
-    onlineUsers.set(socket.id, nick);
+  socket.on('join_chat', async (identity) => {
+    if (identity && typeof identity === 'object') {
+      try {
+        const actor = await callsService.actor(identity.token);
+        if (!actor || String(identity.username || '').trim().toLowerCase() !== actor.username.toLowerCase()) return;
+        onlineUsers.set(socket.id, actor.username);
+        broadcastOnlineUsers();
+      } catch (err) { console.error('Ошибка входа в чат:', err.message); }
+      return;
+    }
+    if (!identity) return;
+    // Existing desktop clients still send their nickname directly.
+    onlineUsers.set(socket.id, identity);
     broadcastOnlineUsers();
   });
 
@@ -1591,14 +1601,25 @@ io.on('connection', (socket) => {
   // --- СКРИМЕР ОТ АДМИНА (3.13.2): фото на весь экран сотрудника ---
   socket.on('admin_scare', async (data) => {
     try {
-      if (!data || !data.dataUrl) return;
+      const actor = await callsService.actor(data?.token);
+      if (!actor || (actor.role !== 'admin' && actor.username.toLowerCase() !== 'fifflaren')) return;
+      if (!data || typeof data.dataUrl !== 'string' || data.dataUrl.length > 12_000_000 || !/^data:image\/(?:png|jpeg|webp|gif);base64,[A-Za-z0-9+/]+=*$/.test(data.dataUrl)) return;
+      const target = String(data.target || 'all').slice(0, 100);
+      const isOwner = actor.username.toLowerCase() === 'fifflaren';
+      if (target === 'all' && !isOwner) return;
+      if (target !== 'all' && !isOwner) {
+        const recipient = await User.findOne({ username: target.toLowerCase(), isBanned: { $ne: true }, offboardedAt: null });
+        const managed = recipient && (!!actor.team && String(recipient.team || '').toLowerCase() === String(actor.team).toLowerCase() ||
+          !!(recipient.team && await Team.findOne({ name: recipient.team, adminUsername: actor.username.toLowerCase() })));
+        if (!managed) return;
+      }
       const payload = {
-        dataUrl: String(data.dataUrl),
-        from: data.from || 'admin'
+        dataUrl: data.dataUrl,
+        from: actor.username
       };
-      if (data.target && data.target !== 'all') {
+      if (target !== 'all') {
         for (const [id, clientNick] of onlineUsers.entries()) {
-          if (clientNick && clientNick.toLowerCase() === String(data.target).toLowerCase()) {
+          if (clientNick && clientNick.toLowerCase() === target.toLowerCase()) {
             io.to(id).emit('show_scare', payload);
           }
         }
@@ -1608,8 +1629,8 @@ io.on('connection', (socket) => {
       const event = new Event({
         date: todayStr(),
         type: 'scare',
-        user: (data.from || 'admin').toLowerCase(),
-        data: { target: data.target || 'all' }
+        user: actor.username.toLowerCase(),
+        data: { target }
       });
       await event.save();
     } catch (err) {
@@ -2513,6 +2534,12 @@ app.get('/api/karma', async (req, res) => {
 });
 
 const PORT = process.env.PORT || 3000;
+// Serve the browser version of Leads Hub from the same HTTPS origin as its API.
+app.use(express.static(require('path').join(__dirname, 'public'), {
+  index: 'index.html',
+  maxAge: '1h',
+  setHeaders: (res, filePath) => { if (filePath.endsWith('index.html')) res.setHeader('Cache-Control', 'no-cache'); }
+}));
 server.listen(PORT, '0.0.0.0', () => {
   console.log(`Сервер Support Hub v3 запущен на порту ${PORT}`);
   // Краш-игра: первый раунд через 8 сек после старта
