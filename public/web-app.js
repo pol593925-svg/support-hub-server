@@ -129,16 +129,22 @@
   function makeScareOverlay() {
     const overlay = document.createElement('div');
     overlay.id = 'webScareOverlay'; overlay.setAttribute('role', 'dialog'); overlay.setAttribute('aria-modal', 'true'); overlay.setAttribute('aria-label', 'Скример');
-    overlay.innerHTML = '<button type="button" aria-label="Закрыть">×</button><img alt="">';
+    overlay.innerHTML = '<button type="button" data-close aria-label="Закрыть">×</button><button type="button" data-sound hidden>🔊 Включить звук</button><img alt=""><audio src="moan.mp3" loop preload="auto"></audio>';
     Object.assign(overlay.style, { position: 'fixed', inset: '0', zIndex: '2147483647', display: 'none', background: '#000', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' });
-    const image = overlay.querySelector('img'); Object.assign(image.style, { width: '100%', height: '100%', objectFit: 'contain' });
-    const close = () => { overlay.style.display = 'none'; image.removeAttribute('src'); clearTimeout(scareTimer); document.removeEventListener('keydown', onEscape); };
+    const image = overlay.querySelector('img'), audio = overlay.querySelector('audio'), sound = overlay.querySelector('[data-sound]'), closeButton = overlay.querySelector('[data-close]');
+    Object.assign(image.style, { width: '100%', height: '100%', objectFit: 'contain' });
+    Object.assign(closeButton.style, { position: 'absolute', top: '18px', right: '18px', zIndex: '1', width: '44px', height: '44px', border: '1px solid #aaa', borderRadius: '50%', background: '#171717', color: '#fff', fontSize: '24px', cursor: 'pointer' });
+    Object.assign(sound.style, { position: 'absolute', left: '18px', top: '18px', zIndex: '1', padding: '12px 16px', border: '1px solid #aaa', borderRadius: '9px', background: '#171717', color: '#fff', cursor: 'pointer' });
+    const close = () => { overlay.style.display = 'none'; image.removeAttribute('src'); audio.pause(); audio.currentTime = 0; sound.hidden = true; clearTimeout(scareTimer); document.removeEventListener('keydown', onEscape); };
     const onEscape = event => { if (event.key === 'Escape') close(); };
     overlay.addEventListener('click', close);
+    closeButton.addEventListener('click', event => { event.stopPropagation(); close(); });
+    sound.addEventListener('click', event => { event.stopPropagation(); audio.play().then(() => { sound.hidden = true; }).catch(() => {}); });
     document.body.append(overlay);
     return dataUrl => {
       if (!/^data:image\/(?:png|jpeg|webp|gif);base64,/.test(dataUrl || '')) return;
       image.src = dataUrl; overlay.style.display = 'flex'; document.addEventListener('keydown', onEscape);
+      audio.currentTime = 0; sound.hidden = true; audio.play().catch(() => { sound.hidden = false; });
       clearTimeout(scareTimer); scareTimer = setTimeout(close, 15000);
     };
   }
