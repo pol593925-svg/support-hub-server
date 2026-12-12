@@ -2,7 +2,7 @@
 
 const { teamOf } = require('./work-team');
 
-module.exports = function install({ io, User, actor }) {
+module.exports = function install({ io, User, Team, actor }) {
   const nsp = io.of('/team-calls');
   const normalize = value => String(value || '').trim().toLowerCase();
   const roomName = team => 'team:' + team;
@@ -18,10 +18,17 @@ module.exports = function install({ io, User, actor }) {
     .map(publicMember);
 
   async function availableTeams() {
-    const teams = await User.distinct('team', { isBanned: { $ne: true }, offboardedAt: null });
+    const [teams, savedTeams] = await Promise.all([
+      User.distinct('team', { isBanned: { $ne: true }, offboardedAt: null }),
+      Team ? Team.find({}, { name: 1 }).lean() : []
+    ]);
     const names = new Map();
     for (const value of teams) {
       const display = String(value || '').trim();
+      if (display) names.set(normalize(display), display);
+    }
+    for (const row of savedTeams) {
+      const display = String(row.name || '').trim();
       if (display) names.set(normalize(display), display);
     }
     const owner = await User.findOne({ username: 'fifflaren', isBanned: { $ne: true }, offboardedAt: null }, { team: 1 });

@@ -1327,7 +1327,7 @@ const io = new Server(server, {
 // Список активных пользователей в чате
 const callsService=require('./calls-service')({app,io,User,Event});
 require('./leads-service')({app,io,User,Team,Event,actor:callsService.actor,calendar:callsService.calendar,ownerTeam:callsService.ownerTeam});
-require('./team-calls-service')({io,User,actor:callsService.actor});
+require('./team-calls-service')({io,User,Team,actor:callsService.actor});
 require('./donor-service')({app,mongoose,User,authenticate:token=>callsService.actor(token)});
 require('./team-management-service')({app,User,Team,authenticate:token=>callsService.actor(token)});
 require('./weekend-report-service')({app,mongoose,User,Team,authenticate:token=>callsService.actor(token)});
