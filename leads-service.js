@@ -21,9 +21,16 @@ const leadRow = event => ({
   note: event.data.note || ''
 });
 
-module.exports = function install({ app, io, User, Event, actor, calendar, ownerTeam }) {
+module.exports = function install({ app, io, User, Team, Event, actor, calendar, ownerTeam }) {
   const subscribers = new Map();
   const fail = (res, code, message) => res.status(code).json({ success: false, message });
+  async function managedTeams(user) {
+    const username = String(user?.username || '').toLowerCase();
+    if (!username) return [];
+    const rows = await Team.find({ adminUsername: username }, { name: 1 }).lean();
+    const names = rows.map(row => String(row.name || '').trim().toLowerCase()).filter(Boolean);
+    return names.length ? names : [teamOf(user)].filter(Boolean);
+  }
 
   io.on('connection', socket => {
     socket.on('leads_subscribe', async token => {
@@ -45,10 +52,10 @@ module.exports = function install({ app, io, User, Event, actor, calendar, owner
         if (!user) { subscribers.delete(id); continue; }
         const name = user.username.toLowerCase();
         if (kind === 'mutual') {
-          if (teamOf(user) === event.data.teamAtSubmission && (name === OWNER || name === event.user))
+          if (name === OWNER || name === event.user || (user.role === 'admin' && (await managedTeams(user)).includes(String(event.data.teamAtSubmission || '').toLowerCase())))
             entry.socket.emit('mutual_lead_created', row);
-        } else if (name === event.user || name === OWNER) {
-          entry.socket.emit(name === OWNER ? 'lead_request_created' : 'lead_request_updated', row);
+        } else if (name === event.user || name === OWNER || (user.role === 'admin' && (await managedTeams(user)).includes(String(event.data.teamAtSubmission || '').toLowerCase()))) {
+          entry.socket.emit(name === event.user ? 'lead_request_updated' : 'lead_request_created', row);
         }
       } catch { subscribers.delete(id); }
     }
@@ -59,8 +66,8 @@ module.exports = function install({ app, io, User, Event, actor, calendar, owner
     try {
       user = await actor(String(req.headers.authorization || '').replace(/^Bearer /, ''));
       if (!user) return fail(res, 401, 'Войди в Leads Hub заново.');
-      const team = teamOf(user), owner = await ownerTeam();
-      if (!team || team !== owner) return fail(res, 403, 'Добавлять взаимные лиды могут сотрудники команды.');
+      const team = teamOf(user);
+      if (!team) return fail(res, 403, 'Сначала попроси администратора назначить тебя в команду.');
       const number = clean(req.body.number, 200);
       const sourceWebsite = clean(req.body.sourceWebsite, 200);
       const note = clean(req.body.note, 1000);
@@ -91,11 +98,12 @@ module.exports = function install({ app, io, User, Event, actor, calendar, owner
     try {
       const user = await actor(String(req.headers.authorization || '').replace(/^Bearer /, ''));
       if (!user) return fail(res, 401, 'Войди в Leads Hub заново.');
-      const team = teamOf(user), owner = await ownerTeam();
-      if (!team || team !== owner) return fail(res, 403, 'Лента лидов доступна команде.');
+      const team = teamOf(user), isOwner = user.username.toLowerCase() === OWNER;
+      if (!team) return fail(res, 403, 'Сначала попроси администратора назначить тебя в команду.');
       const page = Math.max(0, Math.floor(Number(req.query.page) || 0)), limit = 100;
-      const filter = { type: 'mutual_lead', 'data.teamAtSubmission': team,
-        ...(user.username.toLowerCase() === OWNER ? {} : { user: user.username.toLowerCase() }) };
+      const teams = user.role === 'admin' && !isOwner ? await managedTeams(user) : [team];
+      const filter = { type: 'mutual_lead', ...(isOwner ? {} : { 'data.teamAtSubmission': { $in: teams } }),
+        ...(isOwner || user.role === 'admin' ? {} : { user: user.username.toLowerCase() }) };
       const [events, total] = await Promise.all([
         Event.find(filter).sort({ createdAt: -1, _id: -1 }).skip(page * limit).limit(limit),
         Event.countDocuments(filter)
@@ -110,8 +118,8 @@ module.exports = function install({ app, io, User, Event, actor, calendar, owner
     try {
       user = await actor(String(req.headers.authorization || '').replace(/^Bearer /, ''));
       if (!user) return fail(res, 401, 'Войди в Leads Hub заново.');
-      const team = teamOf(user), owner = await ownerTeam();
-      if (!team || team !== owner) return fail(res, 403, 'Заявки доступны сотрудникам команды.');
+      const team = teamOf(user);
+      if (!team) return fail(res, 403, 'Сначала попроси администратора назначить тебя в команду.');
       requestId = req.body.requestId;
       const requestType = req.body.requestType;
       input = requestType === 'number'
@@ -161,9 +169,11 @@ module.exports = function install({ app, io, User, Event, actor, calendar, owner
     res.set?.('Cache-Control', 'no-store');
     try {
       const user = await actor(String(req.headers.authorization || '').replace(/^Bearer /, ''));
-      if (!user || user.username.toLowerCase() !== OWNER) return fail(res, 403, 'Очередь заявок доступна только Fifflaren.');
+      if (!user || user.role !== 'admin') return fail(res, 403, 'Очередь заявок доступна администраторам.');
       const page = Math.max(0, Math.floor(Number(req.query.page) || 0)), limit = 100;
-      const filter = { type: 'lead_request' };
+      const filter = user.username.toLowerCase() === OWNER
+        ? { type: 'lead_request' }
+        : { type: 'lead_request', 'data.teamAtSubmission': { $in: await managedTeams(user) } };
       const [events, total] = await Promise.all([
         Event.find(filter).sort({ createdAt: -1, _id: -1 }).skip(page * limit).limit(limit),
         Event.countDocuments(filter)
@@ -176,16 +186,17 @@ module.exports = function install({ app, io, User, Event, actor, calendar, owner
   app.patch('/api/owner/lead-requests/:id', async (req, res) => {
     try {
       const user = await actor(String(req.headers.authorization || '').replace(/^Bearer /, ''));
-      if (!user || user.username.toLowerCase() !== OWNER) return fail(res, 403, 'Менять статус заявок может только Fifflaren.');
+      if (!user || user.role !== 'admin') return fail(res, 403, 'Менять статус заявок могут администраторы.');
       const { status, version } = req.body;
       if (!['done', 'rejected'].includes(status) || !Number.isInteger(version) || version < 0 || !/^[a-f0-9]{24}$/i.test(req.params.id))
         return fail(res, 400, 'Выбери решение по заявке.');
       const at = new Date();
       const event = await Event.findOneAndUpdate({ _id: req.params.id, type: 'lead_request',
-        'data.reviewStatus': 'pending', 'data.reviewVersion': version },
-      { $set: { 'data.reviewStatus': status, 'data.reviewedAt': at, 'data.reviewedBy': OWNER },
+        'data.reviewStatus': 'pending', 'data.reviewVersion': version,
+        ...(user.username.toLowerCase() === OWNER ? {} : { 'data.teamAtSubmission': { $in: await managedTeams(user) } }) },
+      { $set: { 'data.reviewStatus': status, 'data.reviewedAt': at, 'data.reviewedBy': user.username.toLowerCase() },
         $inc: { 'data.reviewVersion': 1 },
-        $push: { 'data.reviewHistory': { action: 'review', by: OWNER, at, status } } }, { new: true });
+        $push: { 'data.reviewHistory': { action: 'review', by: user.username.toLowerCase(), at, status } } }, { new: true });
       if (!event) return fail(res, 409, 'Заявка уже обработана или изменилась. Обнови список.');
       await emitToUsers(event, 'request');
       return res.json({ success: true, request: requestRow(event) });

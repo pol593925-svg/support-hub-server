@@ -59,7 +59,8 @@ const User = mongoose.model('User', userSchema);
 
 // Схема команды (Штаб). Админ добавляет, при регистрации выбирают
 const teamSchema = new mongoose.Schema({
-  name: { type: String, required: true, unique: true, trim: true }
+  name: { type: String, required: true, unique: true, trim: true },
+  adminUsername: { type: String, default: 'fifflaren', lowercase: true, trim: true }
 });
 const Team = mongoose.model('Team', teamSchema);
 
@@ -269,10 +270,7 @@ app.post('/api/register', async (req, res) => {
 
     // Команда (проверяем, что она существует в списке команд)
     const teamName = String(req.body.team || 'Fifflaren').trim();
-    if (teamName.toLowerCase() !== 'fifflaren') {
-      return res.status(400).json({ success: false, message: 'В Support Hub доступна команда Fifflaren.' });
-    }
-    const teamDoc = await Team.findOne({ name: /^fifflaren$/i });
+    const teamDoc = await Team.findOne({ name: new RegExp('^' + teamName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '$', 'i') });
     if (!teamDoc) return res.status(503).json({ success: false, message: 'Команда временно недоступна. Повтори позже.' });
     const team = teamDoc.name;
 
@@ -405,7 +403,9 @@ app.post('/api/admin/casino-ban', verifyAdmin, async (req, res) => {
 
 app.get('/api/admin/users', verifyAdmin, async (req, res) => {
   try {
-    const users = await User.find({$or:[{username:'fifflaren'},{team:/^fifflaren$/i}]}, { password: 0 }).sort({ username: 1 });
+    const adminName = String(req.query.admin || req.body.adminUsername || '').trim().toLowerCase();
+    const filter = adminName === 'fifflaren' ? { isBanned: { $ne: true } } : { team: new RegExp('^' + adminName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '$', 'i'), isBanned: { $ne: true } };
+    const users = await User.find(filter, { password: 0 }).sort({ username: 1 });
     res.json({ success: true, users });
   } catch (err) {
     res.status(500).json({ success: false, message: err.message });
@@ -787,11 +787,12 @@ app.get('/api/stats/mine', async (req, res) => {
 // Список команд вместе с составом (публично — для регистрации и Штаба)
 app.get('/api/teams', async (req, res) => {
   try {
-    const teams = await Team.find({ name: /^fifflaren$/i }).sort({ name: 1 });
-    const users = await User.find({$or:[{username:'fifflaren'},{team:/^fifflaren$/i}]}, { username: 1, team: 1 });
+    const teams = await Team.find().sort({ name: 1 });
+    const users = await User.find({ isBanned: { $ne: true }, offboardedAt: null }, { username: 1, team: 1 });
     const roster = teams.map(t => ({
       name: t.name,
-      users: users.filter(u => u.username === 'fifflaren' || String(u.team).trim().toLowerCase() === t.name.toLowerCase()).map(u => u.username)
+      adminUsername: t.adminUsername || t.name.toLowerCase(),
+      users: users.filter(u => String(u.team).trim().toLowerCase() === t.name.toLowerCase()).map(u => u.username)
     }));
     res.json({ success: true, teams: roster });
   } catch (err) {
@@ -803,9 +804,11 @@ app.get('/api/teams', async (req, res) => {
 app.post('/api/admin/teams', verifyAdmin, async (req, res) => {
   try {
     const name = (req.body.name || '').trim();
-    if (name.toLowerCase() !== 'fifflaren') return res.status(400).json({ success: false, message: 'Доступна только команда Fifflaren.' });
+    const adminName = String(req.body.adminUsername || '').trim().toLowerCase();
+    const admin = await User.findOne({ username: adminName, role: 'admin', isBanned: { $ne: true }, offboardedAt: null });
+    if (!admin || name.toLowerCase() !== admin.username.toLowerCase()) return res.status(400).json({ success: false, message: 'Команда должна совпадать с логином администратора.' });
 
-    await Team.updateOne({ name }, { $setOnInsert: { name } }, { upsert: true });
+    await Team.updateOne({ name }, { $setOnInsert: { name, adminUsername: admin.username } }, { upsert: true });
     const teams = await Team.find().sort({ name: 1 });
     res.json({ success: true, teams: teams.map(t => t.name) });
   } catch (err) {
@@ -817,8 +820,10 @@ app.post('/api/admin/teams', verifyAdmin, async (req, res) => {
 app.delete('/api/admin/teams', verifyAdmin, async (req, res) => {
   try {
     const name = (req.query.name || '').trim();
+    const adminName = String(req.query.admin || '').trim().toLowerCase();
     if (!name) return res.status(400).json({ success: false, message: 'Не указано название' });
     if (name.toLowerCase() === 'fifflaren') return res.status(400).json({ success: false, message: 'Основную команду Fifflaren удалить нельзя.' });
+    if (name.toLowerCase() !== adminName) return res.status(403).json({ success: false, message: 'Удалить можно только собственную команду.' });
 
     await Team.deleteOne({ name });
     res.json({ success: true });
@@ -830,6 +835,7 @@ app.delete('/api/admin/teams', verifyAdmin, async (req, res) => {
 // Сменить роль пользователя (админ): role = 'admin' | 'user'
 app.post('/api/admin/role', verifyAdmin, async (req, res) => {
   try {
+    if (String(req.body.adminUsername || '').trim().toLowerCase() !== 'fifflaren') return res.status(403).json({ success: false, message: 'Ролями сотрудников управляет Fifflaren.' });
     const target = (req.body.username || '').trim().toLowerCase();
     const role = req.body.role;
     if (!target) return res.status(400).json({ success: false, message: 'Не указан ник' });
@@ -843,7 +849,16 @@ app.post('/api/admin/role', verifyAdmin, async (req, res) => {
     const user = await User.findOne({ username: target });
     if (!user) return res.status(404).json({ success: false, message: 'Пользователь не найден' });
 
-    user.role = role;
+    if (role === 'admin') {
+      user.role = 'admin'; user.team = user.username;
+      await Team.updateOne({ name: user.username }, { $set: { adminUsername: user.username }, $setOnInsert: { name: user.username } }, { upsert: true });
+    } else {
+      if (user.role === 'admin' && user.username !== 'fifflaren') {
+        await User.updateMany({ team: user.username }, { $set: { team: 'fifflaren' } });
+        await Team.deleteOne({ name: user.username });
+      }
+      user.role = 'user'; user.team = 'fifflaren';
+    }
     await user.save();
     res.json({ success: true, username: user.username, role: user.role });
   } catch (err) {
@@ -1311,7 +1326,11 @@ const io = new Server(server, {
 
 // Список активных пользователей в чате
 const callsService=require('./calls-service')({app,io,User,Event});
-require('./leads-service')({app,io,User,Event,actor:callsService.actor,calendar:callsService.calendar,ownerTeam:callsService.ownerTeam});
+require('./leads-service')({app,io,User,Team,Event,actor:callsService.actor,calendar:callsService.calendar,ownerTeam:callsService.ownerTeam});
+require('./team-calls-service')({io,User,actor:callsService.actor});
+require('./donor-service')({app,mongoose,User,authenticate:token=>callsService.actor(token)});
+require('./team-management-service')({app,User,Team,authenticate:token=>callsService.actor(token)});
+require('./weekend-report-service')({app,mongoose,User,Team,authenticate:token=>callsService.actor(token)});
 require('./hunts-service')({app,User,actor:callsService.actor,reviewActor:callsService.reviewActor});
 require('./profile-service')({app,User,Event,DailyStat,authenticate:token=>callsService.actor(token)});
 require('./truffle-loans')({app,io,mongoose,User,authenticate:token=>callsService.actor(token)});

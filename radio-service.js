@@ -77,7 +77,9 @@ function install({app,io,mongoose,authenticate,mobileOptions={},youtubeOptions={
     const now=Date.now(),at=live(s,now);
     const supportsYouTube=res.req?.get('X-SupportHub-Radio')==='youtube-v1';
     if(!supportsYouTube){if(s.queue.find(t=>t.id===at.current)?.source==='youtube')Object.assign(at,{current:null,playing:false,position:0});s={...s,queue:s.queue.filter(t=>t.source!=='youtube')};}
-    const payload=compact?{track:s.queue.find(t=>t.id===at.current)||null}:{queue:s.queue};
+    let upcoming=[];
+    if(compact&&at.current&&s.queue.length>1){const index=s.queue.findIndex(t=>t.id===at.current);for(let step=1;step<s.queue.length&&upcoming.length<3;step++)upcoming.push(s.queue[(index+step)%s.queue.length]);}
+    const payload=compact?{track:s.queue.find(t=>t.id===at.current)||null,upNext:upcoming}:{queue:s.queue};
     res.set('Cache-Control','no-store').json({success:true,...payload,...at,rev:s.rev,now});
   };
   function guard(owner){return async(req,res,next)=>{try{

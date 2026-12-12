@@ -12,6 +12,7 @@ const includesNonOwner = field => ({ [field]: { $nin: [OWNER, '', null] } });
 const cleanup = [
   // Accounts, activity and request history.
   ['users', byOwner('username')],
+  ['teams', { $and: [{ name: { $ne: OWNER } }, { adminUsername: { $ne: OWNER } }] }],
   ['events', byOwner('user')],
   ['dailystats', byOwner('username')],
   ['tasks', byOwner('createdBy')],
@@ -24,6 +25,8 @@ const cleanup = [
   ['truffleloans', { $or: [includesNonOwner('borrower'), includesNonOwner('lender')] }],
   ['purchases', byOwner('username')],
   ['screenshots', byOwner('username')],
+  ['supporthubdonorprofiles', byOwner('username')],
+  ['weekendreports', byOwner('createdBy')],
   ['karmas', { $or: [byOwner('from'), byOwner('to')] }],
   ['battleships', { $or: [includesNonOwner('playerA'), includesNonOwner('playerB')] }],
   ['lotterytickets', byOwner('username')],
