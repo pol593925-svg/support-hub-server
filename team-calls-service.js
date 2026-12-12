@@ -59,7 +59,9 @@ module.exports = function install({ io, User, actor }) {
   });
 
   nsp.on('connection', socket => {
-    socket.on('call-rooms-list', async ack => {
+    socket.on('call-rooms-list', async (payload, ack) => {
+      // Older desktop clients send an empty payload before the acknowledgement callback.
+      if (typeof payload === 'function') ack = payload;
       try {
         const identity = socket.data.identity;
         const teams = identity.role === 'admin'
